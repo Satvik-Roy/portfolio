@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+:root,
+:root[data-theme="light"] {
+  --bg: #f5f3ee;
+  --surface: #ebe7df;
+  --ink: #141413;
+  --muted: #5a5751;
+  --border: #1e1d1a;
+  --accent: #e84c1e;
+  --accent-ink: #141413;
+  --grid-line: rgba(30, 29, 26, 0.075);
+  --grid-major: rgba(30, 29, 26, 0.15);
+  --scrim: rgba(20, 20, 19, 0.45);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #111214;
+  --surface: #191b1f;
+  --ink: #eceae4;
+  --muted: #9a9891;
+  --border: #2e3138;
+  --accent: #ff5a26;
+  --accent-ink: #111214;
+  --grid-line: rgba(236, 234, 228, 0.055);
+  --grid-major: rgba(236, 234, 228, 0.12);
+  --scrim: rgba(5, 6, 8, 0.72);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.bg-blueprint-grid {
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+}
+
+.spec-surface-transition {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+/* Swiss CmdK Dialog styling */
+[cmdk-dialog] {
+  outline: none;
+}
+
+[cmdk-item][data-selected="true"] {
+  background-color: var(--surface);
+  border-color: var(--accent);
+}
+
+[cmdk-item][data-selected="true"] .cmdk-indicator {
+  background-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  body,
+  .spec-surface-transition {
+    transition: none;
+  }
+}
