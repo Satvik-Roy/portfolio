@@ -18,14 +18,14 @@
   - `/icon.svg` — Geometric `SR` Swiss monogram favicon
   - `/opengraph-image` — Dynamic `next/og` `1200x630` editorial OpenGraph card
 - **Data Modules (`src/data/`)**:
-  - `personal.ts` — Identity, `Chennai, IN` (`Chennai, IN [13.0827° N]` in Header), contact links, SRMIST KTR B.Tech CSE (AI & ML) 2024–2028 (`cgpa: null` omitted cleanly when null), Lens Lumina AI 1st Prize, availability status
+  - `personal.ts` — Identity, `Chennai, IN` (`Chennai, IN [13.0827° N]` in Header), contact links, SRMIST KTR B.Tech CSE (AI & ML) 2024–2028 (`cgpa: "8.6 / 10"` 3-sem cumulative average), Lens Lumina AI 1st Prize, availability status
   - `projects.ts` — Flagships (`Crucible`, `SwiftTrack`) with public verification badges (`GO 1.26 // CHAOS + E2E VERIFIED`, `C++17 // BENCHMARKED`) + compact archive (`aws-serverless-url-shortener`)
-  - `caseStudies.ts` — Full 5-stage pipelines, mathematically scoped benchmark comparison series (`active orders` SpatialGrid metrics), supplementary telemetry, and candid trade-off / 100x scaling analyses for `Crucible` and `SwiftTrack`
+  - `caseStudies.ts` — Full 5-stage pipelines, `SPECIFICATION SUMMARY` tables, mathematically scoped benchmark comparison series (`active orders` SpatialGrid metrics), supplementary telemetry, and candid trade-off / 100x scaling analyses for `Crucible` and `SwiftTrack`
   - `profiles.ts` — Verified Codolio aggregate telemetry (`514` solved, `176` active days, `135`-day max streak, `1754` submissions, `29` contests) and 6 platform records (`Codolio`, `LeetCode`, `CodeChef`, `CodeForces`, `HackerRank`, `AtCoder`)
   - `capabilities.ts` — Capability matrix cross-linked to verified `Crucible` & `SwiftTrack` evidence
 - **Media Assets (`public/projects/`)**:
   - `swifttrack-demo.gif` (`1200x675` animated runtime capture wired into `Hero`, `SelectedProjects`, and `/work/swifttrack` via `src/lib/projectMedia.ts` + unoptimized `next/image`)
-- **Current Phase**: Phase 3.5 — Final Pre-Deploy Polish (Verified & Complete)
+- **Current Phase**: Phase 4 — CGPA Injection, Grid Alignment, Case-Study Balance & Tactile Swiss Motion (Verified & Complete)
 
 ---
 
@@ -92,3 +92,23 @@
   - Headless Playwright (`next start` on Desktop `1440x900` & Mobile `390x844`):
     - 0 console errors, 0 page errors, 0 horizontal overflow across `/`, `/work/crucible`, and `/work/swifttrack`
     - Header icon buttons, simplified Footer, clean Tab 04 (no `PENDING` text or duplicate location/availability), and SwiftTrack `active orders` SpatialGrid labels verified
+
+---
+
+## Phase 4 — CGPA Injection, Grid Alignment, Case-Study Balance & Tactile Motion
+
+- **Status**: Verified Complete
+- **Implemented Artifacts**:
+  - Injected verified 3-semester cumulative average `cgpa: "8.6 / 10"` in `src/data/personal.ts`, rendered `8.6 / 10` inside `CGPA (3-SEM AVG)` in `src/components/EngineeringWorkbench.tsx` Tab 04, and removed the redundant email/GitHub CTA row inside Tab 04.
+  - Aligned all 6 rows in Tab 03 (`01 CODOLIO` .. `06 ATCODER`) onto crisp single-line desktop grid baselines with `shrink-0 whitespace-nowrap` `[OPEN ↗]` actions.
+  - Added 3-row `SPECIFICATION SUMMARY` (`RUNTIME`, `VERIFICATION`, `DEPLOYMENT`) data in `src/data/caseStudies.ts` and table UI in `src/components/CaseStudyView.tsx` to balance the top-left hero column on `/work/crucible` and `/work/swifttrack`.
+  - Added GPU-composited sticky scroll progress hairline (`useScroll()` + `useSpring()` `scaleX`) in `src/components/Header.tsx`.
+  - Made Blueprint SVG nodes (`N01..N05`) interactive on hover/focus/click in `src/components/ProjectSchematics.tsx` and `src/components/Hero.tsx` (highlighting border in Signal Orange and dynamically updating the Hero `INVARIANT` inset readout), paired with `.blueprint-signal-line` pulse animation in `src/app/globals.css`.
+  - Added `src/components/CountUpMetric.tsx` (`useInView` ~600ms tabular-nums roll-in, instant under `prefers-reduced-motion`) for Hero telemetry (`39.2k`, `1.69s`, `847/s`) and Tab 03 headline counters (`514`, `135-DAY`, `29`), plus `whileInView` `scaleX: 0 -> 1` benchmark bar entrances in `CaseStudyView.tsx`.
+- **Verification Gates (Passed)**:
+  - `npm run lint`: exited 0 (0 errors, 0 warnings)
+  - `npx tsc --noEmit`: exited 0 (0 TypeScript errors under `strict: true`, 0 `any` types in `src/`)
+  - `npm run build`: exited 0 (static routes `/`, `/_not-found`, `/icon.svg`, `/opengraph-image`, `/work/crucible`, `/work/swifttrack`)
+  - Headless Playwright (`next start` on Desktop `1440x900` & Mobile `390x844`):
+    - 0 console errors, 0 page errors, 0 broken images, 0 horizontal overflow across `/`, `/work/crucible`, and `/work/swifttrack`
+    - Verified `scroll-progress-bar` scroll response, interactive Hero blueprint node hover (`N02` Crucible & `N04` SwiftTrack), Tab 03 single-line row heights, Tab 04 `8.6 / 10` CGPA & removed duplicate CTA row, and `SPECIFICATION SUMMARY` tables on both case study routes

@@ -93,6 +93,20 @@ body {
   background-color: var(--accent);
 }
 
+@keyframes blueprint-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.blueprint-signal-line {
+  stroke-dasharray: 5 7;
+  animation: blueprint-flow 1.4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -101,5 +115,9 @@ body {
   body,
   .spec-surface-transition {
     transition: none;
+  }
+
+  .blueprint-signal-line {
+    animation: none;
   }
 }

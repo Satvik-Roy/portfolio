@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { Command as CommandIcon } from "lucide-react";
 import { personal } from "@/data/personal";
 import { usePortfolio } from "./PortfolioProvider";
@@ -16,9 +17,17 @@ const navItems = [
 export function Header() {
   const { theme, toggleTheme, setCommandOpen } = usePortfolio();
   const isDark = theme === "dark";
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   return (
-    <header className="w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition">
+    <header className="relative lg:sticky lg:top-0 z-40 w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition">
       <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border">
         {/* Left Spec Cell: Identity + Title + Location */}
         <div className="lg:col-span-4 px-5 py-3.5 flex flex-col justify-between gap-1.5 min-w-0">
@@ -30,7 +39,7 @@ export function Header() {
               {personal.displayName}
             </Link>
             <span className="font-mono text-[11px] tracking-[0.1em] uppercase text-muted shrink-0">
-              REV // 2026.1
+              REV {"//"} 2026.1
             </span>
           </div>
           <p className="font-sans text-sm text-muted truncate">
@@ -141,6 +150,14 @@ export function Header() {
           </div>
         </div>
       </div>
+
+      {/* Scroll Progress Hairline */}
+      <motion.div
+        aria-hidden="true"
+        data-testid="scroll-progress-bar"
+        style={{ scaleX: prefersReducedMotion ? scrollYProgress : scaleX }}
+        className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent origin-left pointer-events-none"
+      />
     </header>
   );
 }

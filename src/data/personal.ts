@@ -12,8 +12,8 @@ export interface EducationRecord {
   readonly campus: string;
   readonly degree: string;
   readonly period: string;
-  /** Fill in verified 3-semester average CGPA once official transcript average is confirmed. */
-  readonly cgpa: number | null;
+  /** Verified 3-semester cumulative average CGPA. */
+  readonly cgpa: string | null;
 }
 
 export interface HonorRecord {
@@ -84,8 +84,7 @@ export const personal: PersonalProfile = {
     campus: "Kattankulathur",
     degree: "B.Tech CSE (AI & ML)",
     period: "2024–2028",
-    // Fill in verified 3-semester average CGPA here once confirmed.
-    cgpa: null,
+    cgpa: "8.6 / 10",
   },
   honors: [
     {

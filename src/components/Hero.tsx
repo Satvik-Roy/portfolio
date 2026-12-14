@@ -8,8 +8,13 @@ import { ArrowDown, ArrowRight } from "lucide-react";
 import { personal } from "@/data/personal";
 import { flagshipProjects, type FlagshipSlug } from "@/data/projects";
 import type { ProjectMediaMap } from "@/lib/projectMedia";
+import { CountUpMetric } from "./CountUpMetric";
 import { usePortfolio } from "./PortfolioProvider";
-import { CrucibleSchematicSvg, SwiftTrackSchematicSvg } from "./ProjectSchematics";
+import {
+  CrucibleSchematicSvg,
+  SwiftTrackSchematicSvg,
+  type SchematicNodeInfo,
+} from "./ProjectSchematics";
 
 interface HeroProps {
   readonly mediaMap?: ProjectMediaMap;
@@ -17,6 +22,8 @@ interface HeroProps {
 
 export function Hero({ mediaMap }: HeroProps) {
   const [activeSlug, setActiveSlug] = useState<FlagshipSlug>("crucible");
+  const [hoveredNode, setHoveredNode] = useState<SchematicNodeInfo | null>(null);
+  const [pinnedNode, setPinnedNode] = useState<SchematicNodeInfo | null>(null);
   const { jumpToWorkbench } = usePortfolio();
   const prefersReducedMotion = Boolean(useReducedMotion());
 
@@ -25,6 +32,13 @@ export function Hero({ mediaMap }: HeroProps) {
     flagshipProjects[0];
 
   const activeMediaSrc = mediaMap?.[activeProject.slug] ?? null;
+  const displayedNode = hoveredNode ?? pinnedNode;
+
+  const handleProjectSwitch = (slug: FlagshipSlug) => {
+    setActiveSlug(slug);
+    setHoveredNode(null);
+    setPinnedNode(null);
+  };
 
   return (
     <section
@@ -76,7 +90,7 @@ export function Hero({ mediaMap }: HeroProps) {
           <div className="border-t border-border grid grid-cols-2 sm:grid-cols-4">
             <div className="border-r border-b sm:border-b-0 border-border p-4 sm:p-5 min-w-0">
               <div className="font-mono text-xl sm:text-2xl font-semibold tabular-nums tracking-tight text-ink">
-                39.2k
+                <CountUpMetric target={39.2} decimals={1} suffix="k" />
               </div>
               <div className="font-mono text-[11px] uppercase tracking-[0.05em] text-muted mt-1 leading-[1.35]">
                 C++ Broker Ops/s
@@ -85,7 +99,7 @@ export function Hero({ mediaMap }: HeroProps) {
 
             <div className="sm:border-r border-b sm:border-b-0 border-border p-4 sm:p-5 min-w-0">
               <div className="font-mono text-xl sm:text-2xl font-semibold tabular-nums tracking-tight text-ink">
-                1.69s
+                <CountUpMetric target={1.69} decimals={2} suffix="s" />
               </div>
               <div className="font-mono text-[11px] uppercase tracking-[0.05em] text-muted mt-1 leading-[1.35]">
                 SIGKILL Chaos Recovery
@@ -94,7 +108,7 @@ export function Hero({ mediaMap }: HeroProps) {
 
             <div className="border-r border-border p-4 sm:p-5 min-w-0">
               <div className="font-mono text-xl sm:text-2xl font-semibold tabular-nums tracking-tight text-ink">
-                847/s
+                <CountUpMetric target={847} suffix="/s" />
               </div>
               <div className="font-mono text-[11px] uppercase tracking-[0.05em] text-muted mt-1 leading-[1.35]">
                 Postgres DAG Dispatch
@@ -149,9 +163,23 @@ export function Hero({ mediaMap }: HeroProps) {
                   transition={{ duration: 0.18, ease: "easeOut" }}
                 >
                   {activeProject.slug === "crucible" ? (
-                    <CrucibleSchematicSvg reducedMotion={prefersReducedMotion} />
+                    <CrucibleSchematicSvg
+                      reducedMotion={prefersReducedMotion}
+                      activeNodeId={displayedNode?.id ?? null}
+                      onNodeHover={setHoveredNode}
+                      onNodeSelect={(node) =>
+                        setPinnedNode((prev) => (prev?.id === node?.id ? null : node))
+                      }
+                    />
                   ) : (
-                    <SwiftTrackSchematicSvg reducedMotion={prefersReducedMotion} />
+                    <SwiftTrackSchematicSvg
+                      reducedMotion={prefersReducedMotion}
+                      activeNodeId={displayedNode?.id ?? null}
+                      onNodeHover={setHoveredNode}
+                      onNodeSelect={(node) =>
+                        setPinnedNode((prev) => (prev?.id === node?.id ? null : node))
+                      }
+                    />
                   )}
                 </motion.div>
               </AnimatePresence>
@@ -160,15 +188,30 @@ export function Hero({ mediaMap }: HeroProps) {
             {/* Bottom-Left Inset Preview Box */}
             <div className="max-w-md border border-border bg-bg p-4 spec-surface-transition">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <span className="inline-block w-2 h-2 bg-accent shrink-0" aria-hidden="true" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent font-semibold">
-                    {activeProject.insetLabel}
+                  <span
+                    data-testid="hero-inset-heading"
+                    className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent font-semibold truncate"
+                  >
+                    {displayedNode
+                      ? `NODE ${displayedNode.code} // ${displayedNode.title}`
+                      : activeProject.insetLabel}
                   </span>
                 </div>
-                <span className="font-mono text-[11px] text-muted">
-                  [{activeProject.index}]
-                </span>
+                {pinnedNode ? (
+                  <button
+                    type="button"
+                    onClick={() => setPinnedNode(null)}
+                    className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted hover:text-accent cursor-pointer shrink-0"
+                  >
+                    [RESET]
+                  </button>
+                ) : (
+                  <span className="font-mono text-[11px] text-muted shrink-0">
+                    [{activeProject.index}]
+                  </span>
+                )}
               </div>
 
               {activeMediaSrc && (
@@ -185,13 +228,18 @@ export function Hero({ mediaMap }: HeroProps) {
                 </div>
               )}
 
-              <p className="font-sans text-sm leading-[1.55] text-ink mt-2.5">
-                {activeProject.insetSummary}
+              <p
+                data-testid="hero-inset-summary"
+                className="font-sans text-sm leading-[1.55] text-ink mt-2.5"
+              >
+                {displayedNode ? displayedNode.role : activeProject.insetSummary}
               </p>
 
               <div className="mt-3 pt-2.5 border-t border-border/60 flex items-center justify-between gap-3">
                 <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
-                  {activeProject.stack.join(" · ")}
+                  {displayedNode
+                    ? `${displayedNode.subtitle} · HOVER/CLICK NODES`
+                    : "HOVER/CLICK NODES TO INSPECT"}
                 </span>
                 <Link
                   href={`/work/${activeProject.slug}`}
@@ -218,7 +266,7 @@ export function Hero({ mediaMap }: HeroProps) {
                   role="tab"
                   aria-selected={isSelected}
                   data-testid={`hero-switch-${project.slug}`}
-                  onClick={() => setActiveSlug(project.slug)}
+                  onClick={() => handleProjectSwitch(project.slug)}
                   className={`relative px-4 py-3.5 text-left font-mono text-xs uppercase tracking-[0.08em] transition-colors cursor-pointer ${
                     isSelected
                       ? "bg-surface text-ink font-semibold"

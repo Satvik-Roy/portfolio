@@ -109,6 +109,28 @@ export function CaseStudyView({
                 </span>
               ))}
             </div>
+
+            {/* 1px-Bordered 3-Row Specification Summary Table */}
+            <div className="mt-7 border border-border">
+              <div className="border-b border-border bg-surface/50 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+                SPECIFICATION SUMMARY
+              </div>
+              <div className="divide-y divide-border">
+                {caseStudy.specificationSummary.map((row) => (
+                  <div
+                    key={row.label}
+                    className="grid grid-cols-1 sm:grid-cols-12 px-4 py-2.5 gap-1 sm:gap-3 items-baseline"
+                  >
+                    <span className="sm:col-span-4 font-mono text-[11px] uppercase tracking-[0.08em] text-accent font-semibold">
+                      {row.label}
+                    </span>
+                    <span className="sm:col-span-8 font-mono text-xs text-ink">
+                      {row.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="mt-8 pt-4 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
@@ -372,17 +394,17 @@ export function CaseStudyView({
                         initial={{
                           scaleX: prefersReducedMotion ? 1 : 0,
                         }}
-                        animate={{ scaleX: 1 }}
+                        whileInView={{ scaleX: 1 }}
+                        viewport={{ once: true, amount: 0.1 }}
                         transition={{
-                          duration: 0.42,
+                          duration: 0.55,
                           delay: prefersReducedMotion ? 0 : idx * 0.05,
                           ease: "easeOut",
                         }}
                         style={{
                           width: `${item.ratioPercent}%`,
-                          transformOrigin: "left center",
                         }}
-                        className={`h-full ${
+                        className={`h-full origin-left ${
                           item.highlight ? "bg-accent" : "bg-ink"
                         }`}
                       />

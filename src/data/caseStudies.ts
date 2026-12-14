@@ -39,12 +39,18 @@ export interface TradeoffItem {
   readonly detail: string;
 }
 
+export interface SpecificationSummaryRow {
+  readonly label: string;
+  readonly value: string;
+}
+
 export interface CaseStudyData {
   readonly slug: FlagshipSlug;
   readonly caseNumber: string;
   readonly nextSlug: FlagshipSlug;
   readonly problemStatement: string;
   readonly architectureOverview: string;
+  readonly specificationSummary: readonly SpecificationSummaryRow[];
   readonly mediaCaption: string;
   readonly mediaAlt: string;
   readonly pipelineTitle: string;
@@ -64,6 +70,20 @@ export const caseStudies: Record<FlagshipSlug, CaseStudyData> = {
       "AI evaluation and sandboxed workload pipelines fail silently when queues rely on brittle in-memory state, unbounded container privileges, or un-fenced retries after worker crashes.",
     architectureOverview:
       "Crucible replaces external message brokers with a deterministic Go 1.26 orchestrator backed directly by PostgreSQL 16 (raw pgx/v5), hard OCI container confinement via the Docker Engine SDK, epoch-fenced log and SHA-256 artifact persistence, and live Server-Sent Events (SSE) execution telemetry.",
+    specificationSummary: [
+      {
+        label: "RUNTIME",
+        value: "Go 1.26 / PostgreSQL 16 / Docker SDK",
+      },
+      {
+        label: "VERIFICATION",
+        value: "25 -race Integration + SIGKILL Chaos + E2E",
+      },
+      {
+        label: "DEPLOYMENT",
+        value: "4-Service Docker Compose",
+      },
+    ],
     mediaCaption: "FIG. 01 // CRUCIBLE DAG & MVCC ENGINE SCHEMATIC",
     mediaAlt:
       "Crucible distributed DAG evaluation engine live runtime capture and schematic",
@@ -254,6 +274,20 @@ export const caseStudies: Record<FlagshipSlug, CaseStudyData> = {
       "Real-time urban logistics telemetry degrades rapidly when brokers block on synchronous disk flushes, frontend maps re-render entire DOM trees, or spatial proximity queries fall back to O(N) scans.",
     architectureOverview:
       "SwiftTrack unifies a zero-bloat C++17 poll()/WAL telemetry broker, an asynchronous Python physics + SpatialGrid engine, a Node.js edge hydration gateway, and a reactive Leaflet client using DBSCAN surge clustering inside Docker Compose.",
+    specificationSummary: [
+      {
+        label: "RUNTIME",
+        value: "C++17 / Python 3.12 / Node 22",
+      },
+      {
+        label: "VERIFICATION",
+        value: "Playwright E2E + 3 Isolated Benchmarks",
+      },
+      {
+        label: "DEPLOYMENT",
+        value: "4-Service Docker Compose",
+      },
+    ],
     mediaCaption: "LIVE CAPTURE // SWIFTTRACK TELEMETRY + DBSCAN SURGE CLUSTERING",
     mediaAlt:
       "SwiftTrack live urban logistics simulator showing fleet movement and DBSCAN hotspot clustering",

@@ -3,11 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Check, Copy } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { capabilities } from "@/data/capabilities";
 import { personal } from "@/data/personal";
 import { codolioSummary, competitiveProfiles } from "@/data/profiles";
 import { flagshipProjects } from "@/data/projects";
+import { CountUpMetric } from "./CountUpMetric";
 import { usePortfolio, type WorkbenchTabId } from "./PortfolioProvider";
 
 interface TabDef {
@@ -24,7 +25,7 @@ const tabs: readonly TabDef[] = [
 ];
 
 export function EngineeringWorkbench() {
-  const { activeTab, setActiveTab, copyEmail, copiedEmail } = usePortfolio();
+  const { activeTab, setActiveTab } = usePortfolio();
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   const activeTabMeta = tabs.find((t) => t.id === activeTab) ?? tabs[0];
@@ -230,7 +231,7 @@ export function EngineeringWorkbench() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-[1px] bg-border border-b border-border">
                   <div className="bg-bg px-6 py-5 min-w-0">
                     <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-ink">
-                      {codolioSummary.totalSolved}
+                      <CountUpMetric target={codolioSummary.totalSolved} />
                     </div>
                     <div className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-accent mt-1">
                       QUESTIONS SOLVED
@@ -243,7 +244,7 @@ export function EngineeringWorkbench() {
 
                   <div className="bg-bg px-6 py-5 min-w-0">
                     <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-ink">
-                      {codolioSummary.maxStreak}-DAY
+                      <CountUpMetric target={codolioSummary.maxStreak} suffix="-DAY" />
                     </div>
                     <div className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-accent mt-1">
                       MAX STREAK
@@ -255,7 +256,7 @@ export function EngineeringWorkbench() {
 
                   <div className="bg-bg px-6 py-5 min-w-0">
                     <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-ink">
-                      {codolioSummary.contestsAttended}
+                      <CountUpMetric target={codolioSummary.contestsAttended} />
                     </div>
                     <div className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-accent mt-1">
                       CONTESTS ATTENDED
@@ -278,26 +279,35 @@ export function EngineeringWorkbench() {
                 <div className="divide-y divide-border">
                   {competitiveProfiles.map((profile) => {
                     const statParts: string[] = [];
-                    if (profile.solvedCount !== null) {
+                    if (profile.isAggregator) {
                       statParts.push(
-                        profile.breakdown
-                          ? `${profile.solvedCount} SOLVED (${profile.breakdown})`
-                          : `${profile.solvedCount} SOLVED`
+                        `${profile.solvedCount} SOLVED`,
+                        `${codolioSummary.activeDays} ACTIVE DAYS`,
+                        `${codolioSummary.totalSubmissions.toLocaleString("en-US")} SUBS`
                       );
-                    }
-                    if (profile.ratingDisplay) {
-                      statParts.push(profile.ratingDisplay);
-                    }
-                    if (profile.contests !== null && !profile.isAggregator) {
-                      statParts.push(`${profile.contests} CONTESTS`);
+                    } else {
+                      if (profile.solvedCount !== null) {
+                        statParts.push(
+                          profile.breakdown
+                            ? `${profile.solvedCount} (${profile.breakdown})`
+                            : `${profile.solvedCount} SOLVED`
+                        );
+                      }
+                      if (profile.ratingDisplay) {
+                        statParts.push(profile.ratingDisplay);
+                      }
+                      if (profile.contests !== null) {
+                        statParts.push(`${profile.contests} CONTESTS`);
+                      }
                     }
 
                     return (
                       <div
                         key={profile.id}
-                        className="px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-2 lg:gap-4 items-center"
+                        data-testid={`profile-row-${profile.id}`}
+                        className="px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-4 items-center"
                       >
-                        <div className="lg:col-span-3 flex flex-wrap items-center gap-2.5 min-w-0">
+                        <div className="lg:col-span-3 flex flex-wrap items-center gap-2 min-w-0">
                           <span className="font-mono text-xs text-muted">
                             {profile.index}
                           </span>
@@ -320,12 +330,12 @@ export function EngineeringWorkbench() {
                           @{profile.handle}
                         </div>
 
-                        <div className="lg:col-span-3 font-sans text-sm text-muted">
+                        <div className="lg:col-span-2 font-sans text-sm text-muted truncate">
                           {profile.focus}
                         </div>
 
-                        <div className="lg:col-span-4 flex flex-wrap lg:justify-end items-center gap-3">
-                          <span className="font-mono text-[11px] uppercase tracking-[0.04em] text-ink tabular-nums">
+                        <div className="lg:col-span-5 flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-3 min-w-0">
+                          <span className="font-mono text-[11px] uppercase tracking-[0.04em] text-ink tabular-nums sm:whitespace-nowrap">
                             {statParts.length > 0
                               ? statParts.join(" · ")
                               : "EXTERNAL PROFILE"}
@@ -334,7 +344,8 @@ export function EngineeringWorkbench() {
                             href={profile.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 border border-border bg-surface/60 hover:bg-accent hover:text-accent-ink px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink transition-colors shrink-0"
+                            data-testid={`profile-open-${profile.id}`}
+                            className="inline-flex items-center gap-1 border border-border bg-surface/60 hover:bg-accent hover:text-accent-ink px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink transition-colors shrink-0 whitespace-nowrap"
                           >
                             <span>OPEN</span>
                             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -350,23 +361,25 @@ export function EngineeringWorkbench() {
             {activeTab === "background" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-[1px] bg-border">
                 {/* Academic Record */}
-                <div className="lg:col-span-6 bg-bg p-6 sm:p-7 space-y-5">
-                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/60">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent font-semibold">
-                      ACADEMIC RECORD
-                    </span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
-                      {personal.education.period}
-                    </span>
-                  </div>
+                <div className="lg:col-span-6 bg-bg p-6 sm:p-7 space-y-5 flex flex-col justify-between">
+                  <div className="space-y-5">
+                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/60">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent font-semibold">
+                        ACADEMIC RECORD
+                      </span>
+                      <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                        {personal.education.period}
+                      </span>
+                    </div>
 
-                  <div>
-                    <h3 className="font-serif text-xl sm:text-2xl font-medium uppercase text-ink">
-                      {personal.education.institution}
-                    </h3>
-                    <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted mt-1.5">
-                      {personal.education.campus} Campus
-                    </p>
+                    <div>
+                      <h3 className="font-serif text-xl sm:text-2xl font-medium uppercase text-ink">
+                        {personal.education.institution}
+                      </h3>
+                      <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted mt-1.5">
+                        {personal.education.campus} Campus
+                      </p>
+                    </div>
                   </div>
 
                   <div
@@ -389,19 +402,22 @@ export function EngineeringWorkbench() {
                     </div>
 
                     {personal.education.cgpa !== null && (
-                      <div className="p-4">
+                      <div className="p-4 flex flex-col justify-center bg-surface/35">
                         <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
-                          CGPA (VERIFIED)
+                          CGPA (3-SEM AVG)
                         </div>
-                        <div className="font-mono text-lg font-semibold tabular-nums text-accent mt-1.5">
-                          {personal.education.cgpa.toFixed(2)}
+                        <div className="font-mono text-2xl font-semibold tabular-nums text-accent mt-1.5">
+                          {personal.education.cgpa}
                         </div>
+                        <p className="font-mono text-[11px] uppercase tracking-[0.05em] text-muted mt-1">
+                          CUMULATIVE AVERAGE
+                        </p>
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Honors & Summary */}
+                {/* Honors & Engineering Dossier */}
                 <div className="lg:col-span-6 bg-bg p-6 sm:p-7 flex flex-col justify-between gap-5">
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/60">
@@ -432,36 +448,6 @@ export function EngineeringWorkbench() {
                     <p className="font-sans text-sm sm:text-[15px] leading-[1.65] text-muted">
                       {personal.dossierBio}
                     </p>
-                  </div>
-
-                  <div className="pt-3.5 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={copyEmail}
-                      className="inline-flex items-center gap-2 border border-border bg-surface/60 hover:bg-surface px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink cursor-pointer"
-                    >
-                      {copiedEmail ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-                          <span>COPIED {personal.email}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-                          <span>COPY {personal.email}</span>
-                        </>
-                      )}
-                    </button>
-
-                    <a
-                      href={personal.links[0].url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent"
-                    >
-                      <span>GITHUB PROFILE</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </a>
                   </div>
                 </div>
               </div>
