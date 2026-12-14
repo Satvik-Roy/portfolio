@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import {
@@ -31,9 +31,17 @@ export function CommandPalette() {
   } = usePortfolio();
   const router = useRouter();
   const pathname = usePathname();
+  const [search, setSearch] = useState<string>("");
+
+  const handleOpenChange = (open: boolean) => {
+    setCommandOpen(open);
+    if (!open) {
+      setSearch("");
+    }
+  };
 
   const navigateToSection = (hash: string, workbenchTab?: WorkbenchTabId) => {
-    setCommandOpen(false);
+    handleOpenChange(false);
 
     if (hash === "#contact") {
       const target = document.getElementById("contact");
@@ -67,12 +75,12 @@ export function CommandPalette() {
   };
 
   const navigateToRoute = (href: string) => {
-    setCommandOpen(false);
+    handleOpenChange(false);
     router.push(href);
   };
 
   const openExternal = (url: string) => {
-    setCommandOpen(false);
+    handleOpenChange(false);
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
@@ -82,7 +90,8 @@ export function CommandPalette() {
     <>
       <Command.Dialog
         open={commandOpen}
-        onOpenChange={setCommandOpen}
+        onOpenChange={handleOpenChange}
+        loop
         label="Portfolio specification command menu"
         overlayClassName="fixed inset-0 z-50 bg-[var(--scrim)]"
         contentClassName="fixed left-1/2 top-[14vh] z-50 w-[calc(100vw-2rem)] max-w-[600px] -translate-x-1/2 border border-border bg-bg text-ink"
@@ -104,6 +113,8 @@ export function CommandPalette() {
         <div className="border-b border-border px-4 py-3 flex items-center gap-2">
           <span className="font-mono text-xs text-accent font-semibold">&gt;</span>
           <Command.Input
+            value={search}
+            onValueChange={setSearch}
             placeholder="Jump to systems, benchmark ledger, case studies, or copy email..."
             className="w-full bg-transparent text-sm font-mono text-ink placeholder:text-muted focus:outline-none"
           />
@@ -222,16 +233,17 @@ export function CommandPalette() {
             className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-muted"
           >
             <Command.Item
-              value="Copy Email Address roysatvik2507@gmail.com"
+              value="e copy email roysatvik2507@gmail.com"
+              keywords={["[E]", "E", "copy", "email", "clipboard"]}
               onSelect={() => {
                 void copyEmail();
-                setCommandOpen(false);
+                handleOpenChange(false);
               }}
               className="flex items-center justify-between gap-2 px-3 py-2 border border-transparent cursor-pointer font-mono text-xs text-ink"
             >
               <span className="flex items-center gap-2">
                 <Copy className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-                <span>Copy Email ({personal.email})</span>
+                <span>[E] Copy Email ({personal.email})</span>
               </span>
               <span className="font-mono text-[11px] uppercase text-muted">
                 CLIPBOARD
@@ -239,10 +251,20 @@ export function CommandPalette() {
             </Command.Item>
 
             <Command.Item
-              value="Toggle Theme Warm Paper Industrial Charcoal Light Dark"
+              value="t toggle theme warm paper industrial charcoal light dark"
+              keywords={[
+                "[T]",
+                "T",
+                "toggle",
+                "theme",
+                "warm paper",
+                "industrial charcoal",
+                "dark",
+                "light",
+              ]}
               onSelect={() => {
                 toggleTheme();
-                setCommandOpen(false);
+                handleOpenChange(false);
               }}
               className="flex items-center justify-between gap-2 px-3 py-2 border border-transparent cursor-pointer font-mono text-xs text-ink"
             >
@@ -253,7 +275,7 @@ export function CommandPalette() {
                   <Moon className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
                 )}
                 <span>
-                  Switch Theme to{" "}
+                  [T] Toggle Theme —{" "}
                   {theme === "dark" ? "WARM PAPER (Light)" : "INDUSTRIAL CHARCOAL (Dark)"}
                 </span>
               </span>

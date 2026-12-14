@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Copy, Mail } from "lucide-react";
 import { personal } from "@/data/personal";
 import { competitiveProfiles } from "@/data/profiles";
@@ -9,9 +9,31 @@ import { usePortfolio } from "./PortfolioProvider";
 import { SocialIcon } from "./SocialIcons";
 
 export function Footer() {
-  const { copyEmail, copiedEmail } = usePortfolio();
+  const { copyEmail } = usePortfolio();
   const flashing = useFocusFlash("contact");
   const codolio = competitiveProfiles.find((p) => p.id === "codolio");
+  const [inlineCopied, setInlineCopied] = useState<boolean>(false);
+  const inlineTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (inlineTimerRef.current !== null) {
+        window.clearTimeout(inlineTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyEmail = useCallback(async () => {
+    await copyEmail();
+    setInlineCopied(true);
+    if (inlineTimerRef.current !== null) {
+      window.clearTimeout(inlineTimerRef.current);
+    }
+    inlineTimerRef.current = window.setTimeout(() => {
+      setInlineCopied(false);
+      inlineTimerRef.current = null;
+    }, 1600);
+  }, [copyEmail]);
 
   return (
     <footer
@@ -44,18 +66,23 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={copyEmail}
+              onClick={() => {
+                void handleCopyEmail();
+              }}
               data-testid="footer-copy-email"
+              data-copied={inlineCopied ? "true" : "false"}
               data-focus-flash={flashing ? "true" : "false"}
               title="Copy email address"
-              className={`inline-flex items-center gap-2 border border-border bg-surface/70 hover:bg-accent hover:text-accent-ink px-3 py-2 font-mono text-xs font-semibold text-ink transition-colors cursor-pointer max-w-full ${
-                flashing ? "spec-focus-flash" : ""
-              }`}
+              className={`inline-flex items-center gap-2 border px-3 py-2 font-mono text-xs font-semibold transition-colors cursor-pointer max-w-full ${
+                inlineCopied
+                  ? "border-accent bg-bg text-ink"
+                  : "border-border bg-surface/70 hover:bg-accent hover:text-accent-ink text-ink"
+              } ${flashing ? "spec-focus-flash" : ""}`}
             >
-              {copiedEmail ? (
+              {inlineCopied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>COPIED ✓</span>
+                  <Check className="w-3.5 h-3.5 shrink-0 text-accent" aria-hidden="true" />
+                  <span>COPIED</span>
                 </>
               ) : (
                 <>

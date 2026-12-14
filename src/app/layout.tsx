@@ -4,6 +4,8 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PortfolioProvider } from "@/components/PortfolioProvider";
+import { personal } from "@/data/personal";
+import { competitiveProfiles } from "@/data/profiles";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
 
@@ -60,6 +62,25 @@ const themeInitScript = `
 })();
 `;
 
+const codolioProfile = competitiveProfiles.find((p) => p.id === "codolio");
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: personal.name,
+  url: "https://satvik-roy.vercel.app",
+  jobTitle: personal.title,
+  email: personal.email,
+  affiliation: {
+    "@type": "CollegeOrUniversity",
+    name: "SRM Institute of Science and Technology",
+  },
+  sameAs: [
+    ...personal.links.map((link) => link.url),
+    ...(codolioProfile ? [codolioProfile.url] : []),
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -74,6 +95,12 @@ export default function RootLayout({
       <head>
         <meta name="darkreader-lock" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
       </head>
       <body className="min-h-screen bg-bg text-ink font-sans antialiased">
         <PortfolioProvider>
