@@ -11,6 +11,7 @@ import { dispatchFocusSection } from "@/lib/focusEvents";
 import type { ProjectMediaMap } from "@/lib/projectMedia";
 import { CountUpMetric } from "./CountUpMetric";
 import { usePortfolio } from "./PortfolioProvider";
+import { SplitFlapFocus } from "./SplitFlapFocus";
 import {
   CrucibleSchematicSvg,
   SwiftTrackSchematicSvg,
@@ -67,7 +68,9 @@ export function Hero({ mediaMap }: HeroProps) {
               {personal.heroBio}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <SplitFlapFocus />
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
                 href="/#systems"
                 data-testid="hero-explore-systems"

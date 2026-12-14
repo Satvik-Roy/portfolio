@@ -13,7 +13,7 @@ import React, {
 import { MotionConfig } from "framer-motion";
 import { personal } from "@/data/personal";
 import { dispatchFocusSection } from "@/lib/focusEvents";
-import { THEME_STORAGE_KEY, type PortfolioTheme } from "@/lib/theme";
+import { DEFAULT_THEME, THEME_STORAGE_KEY, type PortfolioTheme } from "@/lib/theme";
 
 export type { PortfolioTheme };
 export type WorkbenchTabId = "capabilities" | "benchmarks" | "profiles" | "background";
@@ -42,7 +42,7 @@ function subscribeTheme(onStoreChange: () => void): () => void {
 
   const handleStorage = (event: StorageEvent) => {
     if (event.key === THEME_STORAGE_KEY) {
-      const next: PortfolioTheme = event.newValue === "dark" ? "dark" : "light";
+      const next: PortfolioTheme = event.newValue === "light" ? "light" : "dark";
       document.documentElement.dataset.theme = next;
       document.documentElement.style.colorScheme = next;
       onStoreChange();
@@ -61,13 +61,13 @@ function subscribeTheme(onStoreChange: () => void): () => void {
 
 function getThemeSnapshot(): PortfolioTheme {
   if (typeof document === "undefined") {
-    return "light";
+    return DEFAULT_THEME;
   }
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
 function getServerThemeSnapshot(): PortfolioTheme {
-  return "light";
+  return DEFAULT_THEME;
 }
 
 export function PortfolioProvider({ children }: { children: React.ReactNode }) {

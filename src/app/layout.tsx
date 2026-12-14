@@ -52,12 +52,12 @@ const themeInitScript = `
 (() => {
   try {
     const stored = window.localStorage.getItem('${THEME_STORAGE_KEY}');
-    const theme = stored === 'dark' ? 'dark' : 'light';
+    const theme = stored === 'light' ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
   } catch {
-    document.documentElement.dataset.theme = 'light';
-    document.documentElement.style.colorScheme = 'light';
+    document.documentElement.dataset.theme = 'dark';
+    document.documentElement.style.colorScheme = 'dark';
   }
 })();
 `;
@@ -89,6 +89,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="dark"
       className={`${newsreader.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >

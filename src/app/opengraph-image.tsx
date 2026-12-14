@@ -16,8 +16,8 @@ export default function OpenGraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "#F5F3EE",
-          color: "#141413",
+          backgroundColor: "#111214",
+          color: "#ECEAE4",
           padding: "32px",
           fontFamily: "sans-serif",
         }}
@@ -29,8 +29,8 @@ export default function OpenGraphImage() {
             justifyContent: "space-between",
             width: "100%",
             height: "100%",
-            border: "2px solid #1E1D1A",
-            backgroundColor: "#F5F3EE",
+            border: "1px solid #2E3138",
+            backgroundColor: "#111214",
           }}
         >
           {/* Top Spec Bar */}
@@ -40,8 +40,8 @@ export default function OpenGraphImage() {
               justifyContent: "space-between",
               alignItems: "center",
               padding: "20px 32px",
-              borderBottom: "2px solid #1E1D1A",
-              backgroundColor: "#EBE7DF",
+              borderBottom: "1px solid #2E3138",
+              backgroundColor: "#191B1F",
               fontSize: "18px",
               letterSpacing: "0.1em",
             }}
@@ -51,12 +51,14 @@ export default function OpenGraphImage() {
                 style={{
                   width: "12px",
                   height: "12px",
-                  backgroundColor: "#E84C1E",
+                  backgroundColor: "#FF5A26",
                 }}
               />
-              <span style={{ fontWeight: 700 }}>SPEC // PORTFOLIO DOSSIER</span>
+              <span style={{ fontWeight: 700, color: "#ECEAE4" }}>
+                SPEC // PORTFOLIO DOSSIER
+              </span>
             </div>
-            <span style={{ color: "#5A5751" }}>CHENNAI [13.0827° N]</span>
+            <span style={{ color: "#9A9891" }}>CHENNAI [13.0827° N]</span>
           </div>
 
           {/* Main Content */}
@@ -73,9 +75,9 @@ export default function OpenGraphImage() {
               style={{
                 display: "flex",
                 alignSelf: "flex-start",
-                backgroundColor: "#E84C1E",
-                color: "#141413",
-                border: "2px solid #1E1D1A",
+                backgroundColor: "#FF5A26",
+                color: "#111214",
+                border: "1px solid #2E3138",
                 padding: "8px 18px",
                 fontSize: "18px",
                 fontWeight: 700,
@@ -91,7 +93,7 @@ export default function OpenGraphImage() {
                 fontWeight: 700,
                 letterSpacing: "-0.02em",
                 lineHeight: 1.0,
-                color: "#141413",
+                color: "#ECEAE4",
               }}
             >
               SATVIK ROY
@@ -101,7 +103,7 @@ export default function OpenGraphImage() {
               style={{
                 fontSize: "34px",
                 fontWeight: 600,
-                color: "#141413",
+                color: "#ECEAE4",
                 letterSpacing: "0.04em",
               }}
             >
@@ -111,7 +113,7 @@ export default function OpenGraphImage() {
             <div
               style={{
                 fontSize: "20px",
-                color: "#5A5751",
+                color: "#9A9891",
                 letterSpacing: "0.04em",
               }}
             >
@@ -126,14 +128,16 @@ export default function OpenGraphImage() {
               justifyContent: "space-between",
               alignItems: "center",
               padding: "20px 32px",
-              borderTop: "2px solid #1E1D1A",
-              backgroundColor: "#EBE7DF",
+              borderTop: "1px solid #2E3138",
+              backgroundColor: "#191B1F",
               fontSize: "18px",
               letterSpacing: "0.08em",
             }}
           >
-            <span style={{ fontWeight: 700 }}>847.6 TASKS/S · 39.2K OPS/S · 1.69S CHAOS RECOVERY</span>
-            <span style={{ fontWeight: 700, color: "#E84C1E" }}>
+            <span style={{ fontWeight: 700, color: "#ECEAE4" }}>
+              847.6 TASKS/S · 39.2K OPS/S · 1.69S CHAOS RECOVERY
+            </span>
+            <span style={{ fontWeight: 700, color: "#FF5A26" }}>
               satvik-roy.vercel.app
             </span>
           </div>

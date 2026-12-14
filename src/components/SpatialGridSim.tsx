@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 
 type DensityOption = 50 | 500 | 2500;
 
@@ -26,6 +27,30 @@ interface GeneratedGridDataset {
 const GRID_DIM = 9;
 const CELL_PX = 40;
 const SVG_SIZE = GRID_DIM * CELL_PX; // 360x360 crisp 1:1 viewBox
+
+const SWEEP_PATH: readonly GridCoord[] = [
+  { col: 4, row: 4 },
+  { col: 5, row: 4 },
+  { col: 5, row: 5 },
+  { col: 4, row: 5 },
+  { col: 3, row: 5 },
+  { col: 3, row: 4 },
+  { col: 3, row: 3 },
+  { col: 4, row: 3 },
+  { col: 5, row: 3 },
+  { col: 6, row: 3 },
+  { col: 6, row: 4 },
+  { col: 6, row: 5 },
+  { col: 5, row: 6 },
+  { col: 4, row: 6 },
+  { col: 3, row: 6 },
+  { col: 2, row: 5 },
+  { col: 2, row: 4 },
+  { col: 2, row: 3 },
+  { col: 3, row: 2 },
+  { col: 4, row: 2 },
+  { col: 5, row: 2 },
+];
 
 const DENSITY_OPTIONS: readonly {
   readonly count: DensityOption;
@@ -107,8 +132,33 @@ function buildDataset(totalOrders: DensityOption): GeneratedGridDataset {
 }
 
 export function SpatialGridSim() {
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [density, setDensity] = useState<DensityOption>(500);
-  const [activeCell, setActiveCell] = useState<GridCoord>({ col: 4, row: 4 });
+  const [userInteracted, setUserInteracted] = useState<boolean>(false);
+  const [sweepIndex, setSweepIndex] = useState<number>(0);
+  const [manualCell, setManualCell] = useState<GridCoord>({ col: 4, row: 4 });
+
+  const isAutoSweeping = !userInteracted && !prefersReducedMotion;
+  const activeCell = isAutoSweeping ? SWEEP_PATH[sweepIndex] : manualCell;
+
+  useEffect(() => {
+    if (!isAutoSweeping) {
+      return;
+    }
+
+    const intervalId = window.setInterval(() => {
+      setSweepIndex((prev) => (prev + 1) % SWEEP_PATH.length);
+    }, 1200);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [isAutoSweeping]);
+
+  const handleUserProbe = (coord: GridCoord) => {
+    setUserInteracted(true);
+    setManualCell(coord);
+  };
 
   const dataset = useMemo(() => buildDataset(density), [density]);
   const densityMeta =
@@ -177,9 +227,27 @@ export function SpatialGridSim() {
           })}
         </div>
 
-        <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
-          HOVER OR TAP ANY CELL TO PROBE 3×3 NEIGHBORHOOD
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span
+            data-testid="spatial-probe-mode"
+            className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] ${
+              isAutoSweeping
+                ? "border-accent text-accent bg-bg"
+                : "border-border text-muted bg-surface/60"
+            }`}
+          >
+            <span
+              className={`w-1.5 h-1.5 ${
+                isAutoSweeping ? "bg-accent" : "bg-muted"
+              }`}
+              aria-hidden="true"
+            />
+            <span>{isAutoSweeping ? "[ AUTO-PROBE ]" : "[ MANUAL ]"}</span>
+          </span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
+            HOVER OR TAP ANY CELL TO PROBE 3×3 NEIGHBORHOOD
+          </span>
+        </div>
       </div>
 
       {/* 9x9 Drafting Grid Canvas */}
@@ -208,13 +276,13 @@ export function SpatialGridSim() {
                       role="button"
                       aria-label={`Grid cell (${col}, ${row}) with ${dataset.cellCounts[row][col]} orders`}
                       data-testid={`spatial-cell-${col}-${row}`}
-                      onMouseEnter={() => setActiveCell({ col, row })}
-                      onFocus={() => setActiveCell({ col, row })}
-                      onClick={() => setActiveCell({ col, row })}
+                      onMouseEnter={() => handleUserProbe({ col, row })}
+                      onFocus={() => handleUserProbe({ col, row })}
+                      onClick={() => handleUserProbe({ col, row })}
                       onKeyDown={(event) => {
                         if (event.key === "Enter" || event.key === " ") {
                           event.preventDefault();
-                          setActiveCell({ col, row });
+                          handleUserProbe({ col, row });
                         }
                       }}
                       fill={inWin ? "var(--accent-wash)" : "transparent"}

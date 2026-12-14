@@ -571,8 +571,13 @@ export function CrucibleChaosSim() {
           <button
             type="button"
             data-testid="crucible-sim-run"
+            data-idle={sim.runMode === "idle" ? "true" : "false"}
             onClick={handleRunDag}
-            className="inline-flex items-center gap-2 bg-accent text-accent-ink border border-border px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] hover:brightness-95 transition-all cursor-pointer"
+            className={`inline-flex items-center gap-2 border px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] transition-all cursor-pointer ${
+              sim.runMode === "idle"
+                ? "bg-accent text-white border-border hover:brightness-95"
+                : "bg-surface/70 text-ink border-border hover:bg-surface hover:border-accent"
+            }`}
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
             <span>RUN DIAMOND DAG</span>

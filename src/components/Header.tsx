@@ -25,7 +25,7 @@ const navItems: readonly NavItem[] = [
 
 export function Header() {
   const { theme, toggleTheme, setCommandOpen } = usePortfolio();
-  const isDark = theme === "dark";
+  const isLight = theme === "light";
   const pathname = usePathname();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [observedSection, setObservedSection] = useState<FocusSectionId | null>(null);
@@ -226,18 +226,18 @@ export function Header() {
             <button
               type="button"
               role="switch"
-              aria-checked={isDark}
-              aria-label="Toggle theme between Warm Paper and Industrial Charcoal"
+              aria-checked={isLight}
+              aria-label="Switch to Warm Paper bright theme"
               data-testid="theme-toggle"
               onClick={toggleTheme}
               className="inline-flex items-center gap-2 cursor-pointer group focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               <span
                 className={`font-mono text-[11px] tracking-[0.06em] uppercase transition-colors ${
-                  !isDark ? "text-ink font-semibold" : "text-muted"
+                  !isLight ? "text-ink font-semibold" : "text-muted"
                 }`}
               >
-                WARM PAPER
+                INDUSTRIAL CHARCOAL
               </span>
               <span
                 aria-hidden="true"
@@ -245,16 +245,16 @@ export function Header() {
               >
                 <span
                   className={`block w-3 h-3 bg-accent transition-transform duration-150 motion-reduce:transition-none ${
-                    isDark ? "translate-x-[18px]" : "translate-x-0"
+                    isLight ? "translate-x-[18px]" : "translate-x-0"
                   }`}
                 />
               </span>
               <span
                 className={`font-mono text-[11px] tracking-[0.06em] uppercase transition-colors ${
-                  isDark ? "text-ink font-semibold" : "text-muted"
+                  isLight ? "text-ink font-semibold" : "text-muted"
                 }`}
               >
-                INDUSTRIAL CHARCOAL
+                WARM PAPER
               </span>
             </button>
           </div>
