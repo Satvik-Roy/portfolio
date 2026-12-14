@@ -8,6 +8,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, FileCode2, ShieldCheck } from "luc
 import type { CaseStudyData } from "@/data/caseStudies";
 import { getFlagshipBySlug, type FlagshipProject } from "@/data/projects";
 import { CrucibleSchematicSvg, SwiftTrackSchematicSvg } from "./ProjectSchematics";
+import { CrucibleChaosSim } from "./CrucibleChaosSim";
+import { SpatialGridSim } from "./SpatialGridSim";
 
 interface CaseStudyViewProps {
   readonly project: FlagshipProject;
@@ -226,6 +228,9 @@ export function CaseStudyView({
           </div>
         </div>
       </div>
+
+      {/* Interactive Phase 5 Spec-Sheet Simulator */}
+      {project.slug === "crucible" ? <CrucibleChaosSim /> : <SpatialGridSim />}
 
       {/* Interactive 5-Stage Pipeline Stepper */}
       <section

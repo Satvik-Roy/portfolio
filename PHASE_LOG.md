@@ -25,7 +25,7 @@
   - `capabilities.ts` — Capability matrix cross-linked to verified `Crucible` & `SwiftTrack` evidence
 - **Media Assets (`public/projects/`)**:
   - `swifttrack-demo.gif` (`1200x675` animated runtime capture wired into `Hero`, `SelectedProjects`, and `/work/swifttrack` via `src/lib/projectMedia.ts` + unoptimized `next/image`)
-- **Current Phase**: Phase 4.5 — Signal Orange Target-Focus Highlight & Active Section Scroll-Spy (Verified & Complete)
+- **Current Phase**: Phase 5 — Interactive Client-Side Algorithm Visualizers (`/work/crucible` & `/work/swifttrack`) (Verified & Complete)
 
 ---
 
@@ -132,3 +132,14 @@
     - Verified Hero `BENCHMARK LEDGER ↓` switches Workbench to Tab 02 and flashes `workbench-header-strip`
     - Verified sticky Header scroll-spy highlights `01 / SYSTEMS`, `02 / DOSSIER`, and `03 / CONTACT` accurately
     - Verified `03 / CONTACT` flashes both `#contact` and the copy email button (including repeated clicks at bottom of page), and stays in-place on `/work/crucible` from both Header and Command Palette
+
+### Phase 5 — Interactive Case-Study Algorithm Visualizers (`CrucibleChaosSim` & `SpatialGridSim`)
+- **Status**: Complete
+- **Verification**:
+  - `npm run lint`: Passed (`0` errors, `0` warnings)
+  - `npx tsc --noEmit`: Passed (`0` errors, `strict: true`, `0` `any` types across `src/`)
+  - `npm run build`: Passed cleanly (static `/` + `/work/crucible` + `/work/swifttrack` + `/icon.svg` + `/opengraph-image`)
+  - Playwright E2E (`Desktop 1440x900` & `Mobile 390x844`):
+    - Embedded `CrucibleChaosSim` (`src/components/CrucibleChaosSim.tsx`) inside `/work/crucible` right above the pipeline stepper: interactive 4-node diamond DAG, `[ ▶ RUN DIAMOND DAG ]`, `[ ⚡ SIGKILL WORKER-1 ]`, and `[ ↻ RESET ]`, draining the `1500ms` lease bar, advancing `ep:0` → `ep:1` → `ep:2`, displaying `REJECTED // ErrLeaseLost (stale ep:1 != active ep:2)`, and completing `4/4 SUCCEEDED · 0 DUPLICATE COMMITS`.
+    - Embedded `SpatialGridSim` (`src/components/SpatialGridSim.tsx`) inside `/work/swifttrack` right above the pipeline stepper: interactive `9x9` deterministic order grid with density selector (`N=50`, `N=500`, `N=2,500`), live 3×3 neighborhood window probe, updated `(col, row)` readout, and benchmarked speedups (`2.72x`, `5.73x`, `6.61x`).
+    - Verified `0` console errors, `0` page errors, and `0` horizontal overflow across both viewports after all interactive transitions.
