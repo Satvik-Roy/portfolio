@@ -12,15 +12,8 @@ export interface BenchmarkLedgerRow {
   readonly subsystem: string;
   readonly metric: string;
   readonly measured: string;
-  readonly phase: string;
+  readonly verificationScope: string;
   readonly invariant: string;
-}
-
-export interface BlueprintNode {
-  readonly id: string;
-  readonly code: string;
-  readonly title: string;
-  readonly detail: string;
 }
 
 export interface FlagshipProject {
@@ -35,13 +28,11 @@ export interface FlagshipProject {
   readonly verificationTag: string;
   readonly blueprintTitle: string;
   readonly blueprintCallouts: readonly [string, string, string];
-  readonly blueprintNodes: readonly BlueprintNode[];
   readonly insetLabel: string;
   readonly insetSummary: string;
   readonly heroMetrics: readonly TelemetryFigure[];
   readonly highlights: readonly string[];
   readonly benchmarks: readonly BenchmarkLedgerRow[];
-  readonly phase2PreviewTopics: readonly string[];
 }
 
 export interface ArchiveProject {
@@ -62,41 +53,15 @@ export const flagshipProjects: readonly FlagshipProject[] = [
     codename: "SYS-01 // CRUCIBLE",
     tagline: "Distributed Sandboxed AI Eval & DAG Execution Engine",
     summary:
-      "Fault-tolerant DAG workflow scheduler and isolated container runtime engineered in Go 1.26 with PostgreSQL 16 MVCC task leasing, Docker SDK sandboxing, SHA-256 epoch-fenced artifact handoffs, and live SSE execution streams.",
+      "Fault-tolerant DAG workflow engine in Go 1.26 with PostgreSQL 16 MVCC leasing, hardened Docker SDK sandboxes, and epoch-fenced SHA-256 artifact streams.",
     stack: ["Go 1.26", "PostgreSQL 16", "Docker SDK", "SSE"],
     repoUrl: "https://github.com/Satvik-Roy/Crucible",
-    verificationTag: "PHASE 4/5 & 13.5 VERIFIED",
+    verificationTag: "GO 1.26 // CHAOS + E2E VERIFIED",
     blueprintTitle: "FIG. 01 // CRUCIBLE DAG & MVCC ORCHESTRATOR",
     blueprintCallouts: [
       "847.6 TASKS/S DISPATCH",
       "1.69S SIGKILL FAILOVER",
       "SHA-256 64KiB FENCED",
-    ],
-    blueprintNodes: [
-      {
-        id: "dag",
-        code: "N01",
-        title: "DAG PLANNER",
-        detail: "Topological readiness & dependency resolution",
-      },
-      {
-        id: "pg",
-        code: "N02",
-        title: "PG16 MVCC LEASE",
-        detail: "847.6 tasks/s transactional dispatch & epoch fencing",
-      },
-      {
-        id: "sandbox",
-        code: "N03",
-        title: "DOCKER SANDBOX",
-        detail: "19MB minimal runtime image via Docker SDK",
-      },
-      {
-        id: "artifact",
-        code: "N04",
-        title: "ARTIFACT + SSE",
-        detail: "SHA-256 verified 64KiB handoff & live event stream",
-      },
     ],
     insetLabel: "INVARIANT // EPOCH-FENCED LEASE RECOVERY",
     insetSummary:
@@ -136,7 +101,7 @@ export const flagshipProjects: readonly FlagshipProject[] = [
         subsystem: "PostgreSQL 16 MVCC Scheduler",
         metric: "DAG Dispatch Throughput",
         measured: "847.6 tasks/s",
-        phase: "Phase 4/5 & 13.5",
+        verificationScope: "Concurrency Suite (c=16)",
         invariant: "Zero duplicate task claims across concurrent workers",
       },
       {
@@ -144,7 +109,7 @@ export const flagshipProjects: readonly FlagshipProject[] = [
         subsystem: "Lease & Fault Recovery",
         metric: "SIGKILL Chaos Recovery Time",
         measured: "1.69s",
-        phase: "Phase 4/5 & 13.5",
+        verificationScope: "Chaos SIGKILL Injection",
         invariant: "Stale worker fenced by monotonic epoch before re-lease",
       },
       {
@@ -152,7 +117,7 @@ export const flagshipProjects: readonly FlagshipProject[] = [
         subsystem: "Docker SDK Sandbox",
         metric: "Container Image Footprint",
         measured: "19MB",
-        phase: "Phase 4/5 & 13.5",
+        verificationScope: "Multi-Stage OCI Build",
         invariant: "Minimal attack surface isolated runtime image",
       },
       {
@@ -160,15 +125,9 @@ export const flagshipProjects: readonly FlagshipProject[] = [
         subsystem: "Artifact Integrity Pipeline",
         metric: "Epoch-Fenced Handoff Block",
         measured: "64KiB (SHA-256)",
-        phase: "Phase 4/5 & 13.5",
+        verificationScope: "E2E Artifact Pipeline",
         invariant: "Content digest + epoch validation rejects zombie writes",
       },
-    ],
-    phase2PreviewTopics: [
-      "PostgreSQL 16 MVCC lease schema & epoch fencing state machine",
-      "SIGKILL chaos benchmark harness & 1.69s recovery timeline trace",
-      "Docker SDK sandbox isolation boundaries & 19MB build recipe",
-      "SHA-256 64KiB artifact handoff & SSE multiplex streaming protocol",
     ],
   },
   {
@@ -178,41 +137,15 @@ export const flagshipProjects: readonly FlagshipProject[] = [
     codename: "SYS-02 // SWIFTTRACK",
     tagline: "Polyglot Real-Time Urban Logistics Simulator",
     summary:
-      "High-throughput urban fleet telemetry simulator uniting a zero-bloat C++17 poll()/WAL message broker, SpatialGrid indexing, Python asyncio DBSCAN hotspot clustering, Node.js API relay, and Leaflet live fleet visualization.",
+      "Urban fleet telemetry platform uniting a C++17 poll()/WAL broker, SpatialGrid indexing, Python asyncio DBSCAN clustering, Node.js gateway, and Leaflet.",
     stack: ["C++17", "Python asyncio", "Node.js", "Leaflet", "Docker"],
     repoUrl: "https://github.com/Satvik-Roy/SwiftTrack",
-    verificationTag: "PHASE 4/5 & 13.5 VERIFIED",
+    verificationTag: "C++17 // BENCHMARKED",
     blueprintTitle: "FIG. 02 // SWIFTTRACK C++17 WAL BROKER & SPATIAL ENGINE",
     blueprintCallouts: [
       "39.2K OPS/S BROKER",
       "1.93MS P99 · 8.96MB RSS",
       "6.61X SPATIALGRID",
-    ],
-    blueprintNodes: [
-      {
-        id: "broker",
-        code: "N01",
-        title: "C++17 POLL() WAL",
-        detail: "39.2k ops/s non-blocking event loop & WAL",
-      },
-      {
-        id: "spatial",
-        code: "N02",
-        title: "SPATIALGRID CORE",
-        detail: "6.61x proximity lookup acceleration",
-      },
-      {
-        id: "cluster",
-        code: "N03",
-        title: "ASYNCIO DBSCAN",
-        detail: "eps=0.012 real-time urban demand clustering",
-      },
-      {
-        id: "ui",
-        code: "N04",
-        title: "NODE + LEAFLET",
-        detail: "1.93ms p99 broker relay to live fleet map",
-      },
     ],
     insetLabel: "INVARIANT // BOUNDED MEMORY TELEMETRY",
     insetSummary:
@@ -254,7 +187,7 @@ export const flagshipProjects: readonly FlagshipProject[] = [
         subsystem: "C++17 poll()/WAL Broker",
         metric: "Sustained Event Throughput",
         measured: "39.2k ops/s",
-        phase: "Phase 4/5 & 13.5",
+        verificationScope: "20-Publisher Load Run",
         invariant: "Single-process non-blocking I/O with append-only WAL",
       },
       {
@@ -262,7 +195,7 @@ export const flagshipProjects: readonly FlagshipProject[] = [
         subsystem: "C++17 poll()/WAL Broker",
         metric: "p99 Dispatch Latency",
         measured: "1.93ms",
-        phase: "Phase 4/5 & 13.5",
+        verificationScope: "20-Publisher Load Run",
         invariant: "Bounded queue backpressure keeps tail latency sub-2ms",
       },
       {
@@ -270,7 +203,7 @@ export const flagshipProjects: readonly FlagshipProject[] = [
         subsystem: "Broker Memory Profile",
         metric: "Peak Resident Set Size (RSS)",
         measured: "8.96MB",
-        phase: "Phase 4/5 & 13.5",
+        verificationScope: "WAL Compaction Stress",
         invariant: "Compact frame buffers without runtime GC pauses",
       },
       {
@@ -278,15 +211,9 @@ export const flagshipProjects: readonly FlagshipProject[] = [
         subsystem: "SpatialGrid & DBSCAN Engine",
         metric: "Proximity Speedup & Clustering",
         measured: "6.61x · eps=0.012",
-        phase: "Phase 4/5 & 13.5",
+        verificationScope: "Spatial Benchmark Suite",
         invariant: "Uniform grid partitioning paired with Python asyncio DBSCAN",
       },
-    ],
-    phase2PreviewTopics: [
-      "C++17 poll() reactor loop & zero-overhead WAL binary framing",
-      "Memory layout analysis behind 8.96MB peak RSS at 39.2k ops/s",
-      "SpatialGrid 6.61x cell partitioning math vs brute-force baseline",
-      "Python asyncio DBSCAN (eps=0.012) -> Node.js -> Leaflet streaming bridge",
     ],
   },
 ];

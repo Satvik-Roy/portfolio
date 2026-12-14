@@ -14,7 +14,6 @@ export interface EducationRecord {
   readonly period: string;
   /** Fill in verified 3-semester average CGPA once official transcript average is confirmed. */
   readonly cgpa: number | null;
-  readonly cgpaNote: string;
 }
 
 export interface HonorRecord {
@@ -46,8 +45,8 @@ export const personal: PersonalProfile = {
   name: "Satvik Roy",
   displayName: "SATVIK ROY",
   title: "Distributed Systems & AI Infrastructure",
-  location: "CHENNAI [13.0827° N]",
-  activeTag: "ACTIVE // BASE: CHENNAI [13.0827° N]",
+  location: "Chennai, IN",
+  activeTag: "Chennai, IN [13.0827° N]",
   status: "ACTIVE // OPEN TO 2027-28 INFRA & BACKEND ROLES",
   email: "roysatvik2507@gmail.com",
   heroHeadline: "ARCHITECTING DISTRIBUTED SYSTEMS FROM SPEC TO BENCHMARK.",
@@ -82,12 +81,11 @@ export const personal: PersonalProfile = {
   education: {
     institution: "SRM Institute of Science & Technology (KTR)",
     shortInstitution: "SRMIST (KTR)",
-    campus: "Chennai, Tamil Nadu",
+    campus: "Kattankulathur",
     degree: "B.Tech CSE (AI & ML)",
     period: "2024–2028",
     // Fill in verified 3-semester average CGPA here once confirmed.
     cgpa: null,
-    cgpaNote: "PENDING 3-SEMESTER OFFICIAL AVERAGE",
   },
   honors: [
     {

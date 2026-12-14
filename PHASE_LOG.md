@@ -3,22 +3,29 @@
 ## Live System Snapshot
 
 - **Owner**: Satvik Roy (`SATVIK ROY` — Distributed Systems & AI Infrastructure)
+- **Production URL**: `https://satvik-roy.vercel.app` (`metadataBase` configured)
 - **Framework**: Next.js 16.5.1 (App Router, TypeScript `strict: true`, zero `any` types)
 - **Styling & Motion**: Tailwind CSS v4 (`@tailwindcss/turbopack`), Framer Motion (`MotionConfig reducedMotion="user"`), `lucide-react`, `cmdk`
 - **Design System**: Swiss Technical Spec-Sheet / Aerospace Blueprint (`max-w-[1440px]`, 1px hairline grid framing, `0px`/`2px` sharp corners, drafting micro-grid)
 - **Dual Theme**:
   - `WARM PAPER` (Default Light): `--bg #F5F3EE`, `--surface #EBE7DF`, `--ink #141413`, `--muted #5A5751`, `--border #1E1D1A`, `--accent #E84C1E`
   - `INDUSTRIAL CHARCOAL` (Dark): `--bg #111214`, `--surface #191B1F`, `--ink #ECEAE4`, `--muted #9A9891`, `--border #2E3138`, `--accent #FF5A26`
+  - Protected with `<meta name="darkreader-lock" />` in `<head>` to prevent Dark Reader extension mutation / hydration drift
 - **Routes**:
   - `/` — Landing specification sheet (`Header`, `Hero`, `SelectedProjects`, `EngineeringWorkbench`, `CommandPalette`, `Footer`)
-  - `/work/crucible` — Prerendered static case study placeholder route (Phase 2 deep-dive scheduled)
-  - `/work/swifttrack` — Prerendered static case study placeholder route (Phase 2 deep-dive scheduled)
+  - `/work/crucible` — Full interactive case study (`CaseStudyView`: 5-stage pipeline stepper, animated benchmark bars, chaos recovery telemetry, threat model & 100x scaling)
+  - `/work/swifttrack` — Full interactive case study (`CaseStudyView`: live `swifttrack-demo.gif` capture, 5-stage pipeline stepper, SpatialGrid & C++ broker/WS bars, trade-offs & 100x scaling)
+  - `/icon.svg` — Geometric `SR` Swiss monogram favicon
+  - `/opengraph-image` — Dynamic `next/og` `1200x630` editorial OpenGraph card
 - **Data Modules (`src/data/`)**:
-  - `personal.ts` — Identity, `CHENNAI [13.0827° N]`, contact links, SRMIST KTR B.Tech CSE (AI & ML) 2024–2028 (`cgpa: null` pending 3-sem verification), Lens Lumina AI 1st Prize, availability status
-  - `projects.ts` — Flagships (`Crucible`, `SwiftTrack`) with verified Phase 4/5 & Phase 13.5 metrics + compact archive (`aws-serverless-url-shortener`)
-  - `profiles.ts` — Verified handles for Codolio, LeetCode, CodeChef, CodeForces, HackerRank, AtCoder (`rating`/`solvedCount`/`maxRating`/`rankTier` set to `null`)
-  - `capabilities.ts` — Capability matrix cross-linked to verified Crucible & SwiftTrack evidence
-- **Current Phase**: Phase 1 — Foundation, Design System & Landing Architecture (Verified & Complete)
+  - `personal.ts` — Identity, `Chennai, IN` (`Chennai, IN [13.0827° N]` in Header), contact links, SRMIST KTR B.Tech CSE (AI & ML) 2024–2028 (`cgpa: null` omitted cleanly when null), Lens Lumina AI 1st Prize, availability status
+  - `projects.ts` — Flagships (`Crucible`, `SwiftTrack`) with public verification badges (`GO 1.26 // CHAOS + E2E VERIFIED`, `C++17 // BENCHMARKED`) + compact archive (`aws-serverless-url-shortener`)
+  - `caseStudies.ts` — Full 5-stage pipelines, mathematically scoped benchmark comparison series (`active orders` SpatialGrid metrics), supplementary telemetry, and candid trade-off / 100x scaling analyses for `Crucible` and `SwiftTrack`
+  - `profiles.ts` — Verified Codolio aggregate telemetry (`514` solved, `176` active days, `135`-day max streak, `1754` submissions, `29` contests) and 6 platform records (`Codolio`, `LeetCode`, `CodeChef`, `CodeForces`, `HackerRank`, `AtCoder`)
+  - `capabilities.ts` — Capability matrix cross-linked to verified `Crucible` & `SwiftTrack` evidence
+- **Media Assets (`public/projects/`)**:
+  - `swifttrack-demo.gif` (`1200x675` animated runtime capture wired into `Hero`, `SelectedProjects`, and `/work/swifttrack` via `src/lib/projectMedia.ts` + unoptimized `next/image`)
+- **Current Phase**: Phase 3.5 — Final Pre-Deploy Polish (Verified & Complete)
 
 ---
 
@@ -31,12 +38,57 @@
   - App Router & theme system: `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/work/[slug]/page.tsx`, `src/components/PortfolioProvider.tsx`
   - Swiss blueprint UI: `Header.tsx`, `Hero.tsx`, `SelectedProjects.tsx`, `EngineeringWorkbench.tsx`, `CommandPalette.tsx`, `Footer.tsx`
 - **Verification Gates (Passed)**:
+  - `npm run lint`, `npx tsc --noEmit`, `npm run build`, and Playwright Desktop (`1440x900`) & Mobile (`390x844`) passed with 0 errors.
+
+---
+
+## Phase 2 — Verified Telemetry, Deep-Dive Case Studies, Live Media & Metadata
+
+- **Status**: Verified Complete
+- **Implemented Artifacts**:
+  - Populated verified Codolio & platform telemetry in `src/data/profiles.ts` and updated Workbench Tab 03 in `src/components/EngineeringWorkbench.tsx` with the 3-cell headline strip (`514 QUESTIONS SOLVED`, `135-DAY MAX STREAK`, `29 CONTESTS ATTENDED`) and 6-platform ledger.
+  - Created structured deep-dive data in `src/data/caseStudies.ts` and server-side media availability helper `src/lib/projectMedia.ts`.
+  - Extracted shared schematic SVGs into `src/components/ProjectSchematics.tsx`, created `src/components/ProjectCardMedia.tsx` and `src/components/CaseStudyView.tsx`, and wired `/work/[slug]/page.tsx` with per-route `generateMetadata`.
+  - Integrated `/projects/swifttrack-demo.gif` cleanly via unoptimized `next/image` across `Hero.tsx`, `SelectedProjects.tsx`, and `CaseStudyView.tsx`.
+  - Added `src/app/icon.svg`, `src/app/opengraph-image.tsx`, and `metadataBase: new URL("https://satvik-roy.vercel.app")` in `src/app/layout.tsx`.
+- **Verification Gates (Passed)**:
+  - `npm run lint`, `npx tsc --noEmit`, `npm run build`, and Playwright Desktop (`1440x900`) & Mobile (`390x844`) passed with 0 console/page errors, 0 broken images, and 0 horizontal overflow.
+
+---
+
+## Phase 3 — Visual De-Clutter, Copy Hygiene & Dark Reader Lock
+
+- **Status**: Verified Complete
+- **Implemented Artifacts**:
+  - Added `<meta name="darkreader-lock" />` inside `<head>` in `src/app/layout.tsx` to lock Warm Paper / Industrial Charcoal themes against Dark Reader extension DOM injection.
+  - Removed leaked internal phase strings across `src/data/projects.ts` and `src/components/EngineeringWorkbench.tsx`, replacing badges with `GO 1.26 // CHAOS + E2E VERIFIED` and `C++17 // BENCHMARKED` and renaming `phase` to `verificationScope`.
+  - Tightened Crucible OCI Cold-Start benchmark labels in `src/data/caseStudies.ts`: `alpine:3.20 Cold-Start (c=1 p50)` (`194.8 ms`, `Peak 17.6 containers/s at c=8 (0 leftovers)`) and `python:3.12-alpine Cold-Start (c=1 p50)` (`274.3 ms`, `Peak 13.5 containers/s at c=8 (0 leftovers)`).
+  - De-cluttered `src/components/SelectedProjects.tsx` & `src/components/ProjectCardMedia.tsx` by removing the 4 `N01..N04` stage sub-cards from homepage cards so the Blueprint SVG (`Crucible`) and live GIF (`SwiftTrack`) occupy spacious frames.
+  - Raised typography readability floor across `Header.tsx`, `Hero.tsx`, `SelectedProjects.tsx`, `EngineeringWorkbench.tsx`, `CaseStudyView.tsx`, `CommandPalette.tsx`, and `Footer.tsx` (`>= 11px` mono labels, `14px–15px` body copy, zero sub-11px UI text).
+- **Verification Gates (Passed)**:
   - `npm run lint`: exited 0 (0 errors, 0 warnings)
-  - `npx tsc --noEmit`: exited 0 (0 TypeScript errors under `strict: true`, 0 `any` usages across `src/`)
-  - `npm run build`: exited 0 (`/` static, `/_not-found` static, `/work/crucible` & `/work/swifttrack` static prerendered via `generateStaticParams`)
+  - `npx tsc --noEmit`: exited 0 (0 TypeScript errors under `strict: true`, 0 `any` types in `src/`)
+  - `npm run build`: exited 0 (compiled static routes `/`, `/_not-found`, `/icon.svg`, `/opengraph-image`, `/work/crucible`, `/work/swifttrack`)
   - Headless Playwright (`next start` on Desktop `1440x900` & Mobile `390x844`):
-    - 0 console errors, 0 page errors
-    - Zero-flash `localStorage` theme persistence (`WARM PAPER` `#F5F3EE` ↔ `INDUSTRIAL CHARCOAL` `#111214`)
-    - Hero SVG blueprint switcher (`Crucible` ↔ `SwiftTrack`) verified
-    - All 4 Workbench tabs (`capabilities`, `benchmarks`, `profiles`, `background`) switched cleanly with zero horizontal overflow (`scrollWidth <= innerWidth`)
-    - Command Palette (`⌘K`) open/escape, footer email clipboard toast, and `/work/crucible` + `/work/swifttrack` HTTP 200 checks verified
+    - 0 console errors, 0 page errors, 0 broken images, 0 horizontal overflow across `/`, `/work/crucible`, `/work/swifttrack`, and all interactive tabs
+    - `<meta name="darkreader-lock">` verified in `<head>`
+    - Zero leaked internal phase strings (`PHASE 4/5`, `Phase N`, or `13.5` phase tags) across rendered routes
+
+---
+
+## Phase 3.5 — Final Pre-Deploy Polish
+
+- **Status**: Verified Complete
+- **Implemented Artifacts**:
+  - Created `src/components/SocialIcons.tsx` (16px geometric SVG icons for GitHub, LinkedIn, X, and Codolio) and updated `src/components/Header.tsx` and `src/components/Footer.tsx` to use clean icon buttons with accessible `aria-label` and `title` attributes instead of repetitive text links.
+  - Simplified `Footer.tsx` labels (`03 / CONTACT`, `EMAIL`, `© 2026 SATVIK ROY`) and removed duplicate location (`Chennai, IN`) and availability lines from `Footer.tsx` and Tab 04 so location lives once in `Header.tsx` and availability lives once in `Hero.tsx`.
+  - Removed placeholder `PENDING 3-SEMESTER OFFICIAL AVERAGE` CGPA text from `src/data/personal.ts` and `src/components/EngineeringWorkbench.tsx` Tab 04 (`DEGREE & FOCUS` expands cleanly when `cgpa === null`).
+  - Updated SwiftTrack SpatialGrid benchmark labels in `src/data/caseStudies.ts` from `"active riders"` to `"active orders"` across `N=50`, `N=500`, `N=2,500`, and `N=10,000`.
+  - Wrapped `await params` resolution inside `<Suspense fallback={null}>` (`CaseStudyContent`) in `src/app/work/[slug]/page.tsx` for Next.js 16 Cache Components compliance.
+- **Verification Gates (Passed)**:
+  - `npm run lint`: exited 0 (0 errors, 0 warnings)
+  - `npx tsc --noEmit`: exited 0 (0 TypeScript errors under `strict: true`, 0 `any` types in `src/`)
+  - `npm run build`: exited 0 (static routes `/`, `/_not-found`, `/icon.svg`, `/opengraph-image`, `/work/crucible`, `/work/swifttrack`)
+  - Headless Playwright (`next start` on Desktop `1440x900` & Mobile `390x844`):
+    - 0 console errors, 0 page errors, 0 horizontal overflow across `/`, `/work/crucible`, and `/work/swifttrack`
+    - Header icon buttons, simplified Footer, clean Tab 04 (no `PENDING` text or duplicate location/availability), and SwiftTrack `active orders` SpatialGrid labels verified

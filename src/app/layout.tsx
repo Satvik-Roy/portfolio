@@ -26,9 +26,24 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://satvik-roy.vercel.app"),
   title: "Satvik Roy — Distributed Systems & AI Infrastructure",
   description:
     "Engineering portfolio of Satvik Roy: distributed execution engines, PostgreSQL MVCC schedulers, C++17 event brokers, and benchmarked systems infrastructure.",
+  openGraph: {
+    title: "Satvik Roy — Distributed Systems & AI Infrastructure",
+    description:
+      "Crucible (Go 1.26 + PostgreSQL 16 MVCC + Docker SDK) and SwiftTrack (C++17 poll()/WAL + Python asyncio DBSCAN + Node.js).",
+    url: "https://satvik-roy.vercel.app",
+    siteName: "Satvik Roy",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Satvik Roy — Distributed Systems & AI Infrastructure",
+    description:
+      "Crucible · SwiftTrack — Distributed execution engines, MVCC orchestration, and low-latency C++17 telemetry.",
+  },
 };
 
 const themeInitScript = `
@@ -57,6 +72,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <meta name="darkreader-lock" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen bg-bg text-ink font-sans antialiased">

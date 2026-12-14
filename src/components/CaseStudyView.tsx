@@ -1,0 +1,474 @@
+"use client";
+
+import React, { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, ArrowUpRight, FileCode2, ShieldCheck } from "lucide-react";
+import type { CaseStudyData } from "@/data/caseStudies";
+import { getFlagshipBySlug, type FlagshipProject } from "@/data/projects";
+import { CrucibleSchematicSvg, SwiftTrackSchematicSvg } from "./ProjectSchematics";
+
+interface CaseStudyViewProps {
+  readonly project: FlagshipProject;
+  readonly caseStudy: CaseStudyData;
+  readonly mediaSrc: string | null;
+}
+
+export function CaseStudyView({
+  project,
+  caseStudy,
+  mediaSrc,
+}: CaseStudyViewProps) {
+  const [activeStep, setActiveStep] = useState<string>(caseStudy.stages[0].step);
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
+  const currentStage =
+    caseStudy.stages.find((stage) => stage.step === activeStep) ??
+    caseStudy.stages[0];
+
+  const nextProject = getFlagshipBySlug(caseStudy.nextSlug);
+
+  return (
+    <article className="w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition">
+      {/* Top Breadcrumb Bar */}
+      <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>BACK TO INDEX</span>
+        </Link>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] border border-border px-2.5 py-0.5 bg-bg text-ink">
+            [CASE STUDY {"//"} {caseStudy.caseNumber}]
+          </span>
+          <a
+            href={project.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 bg-accent text-accent-ink border border-border px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] hover:brightness-95 transition-all"
+          >
+            <span>VIEW GITHUB REPO</span>
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      {/* Editorial Header + 4-Cell Headline Metric Strip + Media Frame */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border border-b border-border">
+        {/* Left: Editorial Overview */}
+        <div className="lg:col-span-6 p-7 sm:p-9 lg:p-11 flex flex-col justify-between min-w-0">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border/50">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent font-semibold">
+                {project.codename}
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                {project.verificationTag}
+              </span>
+            </div>
+
+            <h1 className="font-serif text-3xl sm:text-5xl font-medium uppercase tracking-[-0.02em] leading-[1.02] text-ink mt-5">
+              {project.name}
+            </h1>
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-accent font-semibold mt-2">
+              {project.tagline}
+            </p>
+
+            {/* Problem & Architecture Summary */}
+            <div className="mt-6 space-y-5">
+              <div className="border-l-2 border-accent pl-4">
+                <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                  ENGINEERING PROBLEM
+                </div>
+                <p className="font-sans text-[15px] leading-[1.65] text-ink mt-1.5">
+                  {caseStudy.problemStatement}
+                </p>
+              </div>
+
+              <div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                  ARCHITECTURE SPECIFICATION
+                </div>
+                <p className="font-sans text-[15px] leading-[1.65] text-muted mt-1.5">
+                  {caseStudy.architectureOverview}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 mt-6">
+              {project.stack.map((tech) => (
+                <span
+                  key={tech}
+                  className="bg-accent text-accent-ink border border-border px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em]"
+                >
+                  [{tech}]
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-8 pt-4 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href="/#dossier"
+              className="font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent transition-colors"
+            >
+              OPEN WORKBENCH LEDGER →
+            </Link>
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent transition-colors"
+            >
+              <span>SOURCE REPOSITORY</span>
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        {/* Right: 4-Cell Headline Metric Strip + Live Media or Blueprint Frame */}
+        <div className="lg:col-span-6 bg-blueprint-grid flex flex-col justify-between min-w-0">
+          {/* 4-Cell Headline Metric Strip */}
+          <div className="border-b border-border bg-bg grid grid-cols-2">
+            {project.heroMetrics.map((metric, idx) => {
+              const borderRight = idx % 2 === 0 ? "border-r border-border" : "";
+              const borderBottom = idx < 2 ? "border-b border-border" : "";
+              return (
+                <div
+                  key={metric.label}
+                  className={`p-4 sm:p-5 min-w-0 ${borderRight} ${borderBottom}`}
+                >
+                  <div className="font-mono text-xl sm:text-2xl font-semibold tabular-nums text-ink">
+                    {metric.value}
+                    {metric.unit ? (
+                      <span className="text-xs font-normal text-muted ml-1">
+                        {metric.unit}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent font-semibold mt-1">
+                    {metric.label}
+                  </div>
+                  <div className="font-sans text-xs text-muted mt-0.5">
+                    {metric.context}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Media Frame (Live Image/GIF if present, Blueprint SVG fallback otherwise) */}
+          <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between gap-2 bg-bg/95 px-3.5 py-2.5 border border-border">
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink font-semibold">
+                {caseStudy.mediaCaption}
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent font-semibold">
+                {mediaSrc ? "LIVE MEDIA" : "BLUEPRINT SVG"}
+              </span>
+            </div>
+
+            {mediaSrc ? (
+              <div className="border border-border bg-bg p-2">
+                <Image
+                  src={mediaSrc}
+                  alt={caseStudy.mediaAlt}
+                  width={1200}
+                  height={675}
+                  unoptimized
+                  className="w-full h-auto block border border-border/50"
+                />
+              </div>
+            ) : (
+              <div className="border border-border bg-bg/90 p-4">
+                {project.slug === "crucible" ? (
+                  <CrucibleSchematicSvg reducedMotion={prefersReducedMotion} />
+                ) : (
+                  <SwiftTrackSchematicSvg reducedMotion={prefersReducedMotion} />
+                )}
+              </div>
+            )}
+
+            <div className="border border-border bg-bg px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
+                {project.insetLabel}
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink">
+                [{project.stack.join(" · ")}]
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Interactive 5-Stage Pipeline Stepper */}
+      <section
+        aria-labelledby="pipeline-stepper-heading"
+        className="border-b border-border"
+      >
+        <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
+          <h2
+            id="pipeline-stepper-heading"
+            className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink"
+          >
+            {caseStudy.pipelineTitle}
+          </h2>
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+            SELECT STAGE 01–05 TO INSPECT MECHANISM &amp; INVARIANT
+          </span>
+        </div>
+
+        {/* Stage Selector Tabs */}
+        <div
+          role="tablist"
+          aria-label={`${project.name} execution pipeline stages`}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-[1px] bg-border border-b border-border"
+        >
+          {caseStudy.stages.map((stage) => {
+            const isSelected = stage.step === currentStage.step;
+            return (
+              <button
+                key={stage.step}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-controls={`pipeline-panel-${stage.step}`}
+                id={`pipeline-tab-${stage.step}`}
+                data-testid={`pipeline-stage-${stage.step}`}
+                onClick={() => setActiveStep(stage.step)}
+                className={`relative p-4 sm:p-5 text-left transition-colors cursor-pointer ${
+                  isSelected
+                    ? "bg-surface text-ink"
+                    : "bg-bg text-muted hover:text-ink hover:bg-surface"
+                }`}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId={`pipeline-indicator-${project.slug}`}
+                    className="absolute top-0 left-0 right-0 h-[2px] bg-accent"
+                    transition={{ duration: 0.2 }}
+                  />
+                )}
+                <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent font-semibold">
+                  STAGE {stage.step}
+                </div>
+                <div className="font-mono text-xs font-semibold text-ink mt-1.5 leading-[1.35]">
+                  {stage.title}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Stage Detail Panel */}
+        <div className="p-7 sm:p-9 bg-bg">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentStage.step}
+              id={`pipeline-panel-${currentStage.step}`}
+              role="tabpanel"
+              aria-labelledby={`pipeline-tab-${currentStage.step}`}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+            >
+              <div className="lg:col-span-7 space-y-3.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="bg-accent text-accent-ink px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]">
+                    STAGE {currentStage.step}
+                  </span>
+                  <h3 className="font-serif text-2xl font-medium uppercase text-ink">
+                    {currentStage.title}
+                  </h3>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {currentStage.filePaths.map((file) => (
+                    <span
+                      key={file}
+                      className="inline-flex items-center gap-1.5 border border-border bg-surface/60 px-2.5 py-1 font-mono text-xs text-ink"
+                    >
+                      <FileCode2 className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                      <span>{file}</span>
+                    </span>
+                  ))}
+                </div>
+
+                <p className="font-sans text-[15px] leading-[1.65] text-muted pt-1">
+                  {currentStage.mechanism}
+                </p>
+              </div>
+
+              <div className="lg:col-span-5 border border-border bg-surface/45 p-5 sm:p-6">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-accent font-semibold">
+                  <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>VERIFIED SYSTEM INVARIANT</span>
+                </div>
+                <p className="font-sans text-[15px] leading-[1.65] text-ink mt-2.5">
+                  {currentStage.invariant}
+                </p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </section>
+
+      {/* Measured Benchmarks & Animated Bar Visualizer */}
+      <section
+        aria-labelledby="benchmark-visualizer-heading"
+        className="border-b border-border"
+      >
+        <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
+          <h2
+            id="benchmark-visualizer-heading"
+            className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink"
+          >
+            MEASURED BENCHMARKS {"//"} TELEMETRY VISUALIZER
+          </h2>
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+            ALL FIGURES DIRECTLY RECORDED FROM HARNESS RUNS
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
+          {caseStudy.benchmarkGroups.map((group) => (
+            <div key={group.id} className="p-7 sm:p-9 space-y-5 min-w-0">
+              <div className="pb-3.5 border-b border-border/70">
+                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-ink">
+                  {group.title}
+                </h3>
+                <p className="font-sans text-sm text-muted mt-1">
+                  {group.subtitle}
+                </p>
+                <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent mt-2">
+                  {group.scaleNote}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {group.items.map((item, idx) => (
+                  <div key={item.id} className="space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-mono text-xs font-medium text-ink">
+                        {item.label}
+                      </span>
+                      <span
+                        className={`font-mono text-xs sm:text-sm font-semibold tabular-nums shrink-0 ${
+                          item.highlight ? "text-accent" : "text-ink"
+                        }`}
+                      >
+                        {item.valueDisplay}
+                      </span>
+                    </div>
+
+                    <div className="w-full h-3 border border-border bg-surface/50 overflow-hidden">
+                      <motion.div
+                        initial={{
+                          scaleX: prefersReducedMotion ? 1 : 0,
+                        }}
+                        animate={{ scaleX: 1 }}
+                        transition={{
+                          duration: 0.42,
+                          delay: prefersReducedMotion ? 0 : idx * 0.05,
+                          ease: "easeOut",
+                        }}
+                        style={{
+                          width: `${item.ratioPercent}%`,
+                          transformOrigin: "left center",
+                        }}
+                        className={`h-full ${
+                          item.highlight ? "bg-accent" : "bg-ink"
+                        }`}
+                      />
+                    </div>
+
+                    <div className="font-sans text-xs text-muted">
+                      {item.note}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Supplementary Telemetry 4-Cell Spec Strip */}
+        <div className="border-t border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[1px] bg-border">
+          {caseStudy.supplementaryTelemetry.map((spec) => (
+            <div key={spec.label} className="bg-bg p-5 sm:p-6 min-w-0">
+              <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                {spec.label}
+              </div>
+              <div className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-accent mt-1">
+                {spec.value}
+              </div>
+              <div className="font-sans text-sm text-ink mt-1">
+                {spec.detail}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Candid Guarantees, Threat Model / Trade-offs & 100x Scaling */}
+      <section aria-labelledby="tradeoffs-heading" className="border-b border-border">
+        <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
+          <h2
+            id="tradeoffs-heading"
+            className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink"
+          >
+            {caseStudy.tradeoffsHeading}
+          </h2>
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+            PRODUCTION CONSTRAINTS &amp; NEXT-ORDER BOTTLENECKS
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-[1px] bg-border">
+          {caseStudy.tradeoffs.map((item) => (
+            <div key={item.id} className="bg-bg p-6 sm:p-8 space-y-3 min-w-0">
+              <span className="inline-block border border-border bg-surface/70 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">
+                {item.category}
+              </span>
+              <h3 className="font-mono text-sm sm:text-[15px] font-semibold text-ink">
+                {item.title}
+              </h3>
+              <p className="font-sans text-sm leading-[1.65] text-muted">
+                {item.detail}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Bottom Cross-Link Strip */}
+      <div className="bg-surface/40 px-6 sm:px-8 py-5 flex flex-wrap items-center justify-between gap-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 border border-border bg-bg hover:bg-surface px-4 py-2.5 font-mono text-xs uppercase tracking-[0.08em] text-ink transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>BACK TO INDEX</span>
+        </Link>
+
+        {nextProject && (
+          <Link
+            href={`/work/${nextProject.slug}`}
+            className="inline-flex items-center gap-2 bg-accent text-accent-ink border border-border px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] hover:brightness-95 transition-all"
+          >
+            <span>
+              NEXT CASE STUDY: {nextProject.name.toUpperCase()} [{nextProject.index}]
+            </span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </Link>
+        )}
+      </div>
+    </article>
+  );
+}

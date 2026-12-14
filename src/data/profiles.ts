@@ -1,3 +1,12 @@
+export interface CodolioAggregateSummary {
+  readonly totalSolved: number;
+  readonly activeDays: number;
+  readonly maxStreak: number;
+  readonly totalSubmissions: number;
+  readonly contestsAttended: number;
+  readonly sourceLabel: string;
+}
+
 export interface CompetitiveProfile {
   readonly id: string;
   readonly index: string;
@@ -6,15 +15,23 @@ export interface CompetitiveProfile {
   readonly url: string;
   readonly focus: string;
   readonly isAggregator?: boolean;
-  /** Populate only from verified live profile snapshot; leave null otherwise. */
   readonly rating: number | null;
-  /** Populate only from verified live profile snapshot; leave null otherwise. */
   readonly maxRating: number | null;
-  /** Populate only from verified live profile snapshot; leave null otherwise. */
+  readonly ratingDisplay: string | null;
   readonly solvedCount: number | null;
-  /** Populate only from verified live profile snapshot; leave null otherwise. */
+  readonly breakdown: string | null;
+  readonly contests: number | null;
   readonly rankTier: string | null;
 }
+
+export const codolioSummary: CodolioAggregateSummary = {
+  totalSolved: 514,
+  activeDays: 176,
+  maxStreak: 135,
+  totalSubmissions: 1754,
+  contestsAttended: 29,
+  sourceLabel: "VERIFIED VIA CODOLIO TELEMETRY // @roy_satvik",
+};
 
 export const competitiveProfiles: readonly CompetitiveProfile[] = [
   {
@@ -23,12 +40,14 @@ export const competitiveProfiles: readonly CompetitiveProfile[] = [
     platform: "Codolio",
     handle: "roy_satvik",
     url: "https://codolio.com/profile/roy_satvik",
-    focus: "Unified competitive & DSA telemetry dossier",
+    focus: "Unified competitive & DSA telemetry dashboard",
     isAggregator: true,
-    // Leave null until synced with verified profile snapshot; never fabricate stats.
     rating: null,
     maxRating: null,
-    solvedCount: null,
+    ratingDisplay: "176 Active Days · 1,754 Submissions",
+    solvedCount: 514,
+    breakdown: "135d max streak",
+    contests: 29,
     rankTier: null,
   },
   {
@@ -38,10 +57,12 @@ export const competitiveProfiles: readonly CompetitiveProfile[] = [
     handle: "Roy-Satvik",
     url: "https://leetcode.com/u/Roy-Satvik",
     focus: "Data structures, graphs & dynamic programming",
-    // Leave null until synced with verified profile snapshot.
-    rating: null,
+    rating: 1500,
     maxRating: null,
-    solvedCount: null,
+    ratingDisplay: "1500 Rating",
+    solvedCount: 212,
+    breakdown: "61E / 127M / 24H",
+    contests: 4,
     rankTier: null,
   },
   {
@@ -51,11 +72,13 @@ export const competitiveProfiles: readonly CompetitiveProfile[] = [
     handle: "roy_satvik",
     url: "https://www.codechef.com/users/roy_satvik",
     focus: "Long & starter algorithmic contests",
-    // Leave null until synced with verified profile snapshot.
-    rating: null,
-    maxRating: null,
-    solvedCount: null,
-    rankTier: null,
+    rating: 1514,
+    maxRating: 1571,
+    ratingDisplay: "1514 (Max 1571)",
+    solvedCount: 274,
+    breakdown: null,
+    contests: 20,
+    rankTier: "2-Star",
   },
   {
     id: "codeforces",
@@ -64,10 +87,12 @@ export const competitiveProfiles: readonly CompetitiveProfile[] = [
     handle: "roy_satvik",
     url: "https://codeforces.com/profile/roy_satvik",
     focus: "Timed Div.2/Div.3 algorithmic problem solving",
-    // Leave null until synced with verified profile snapshot.
     rating: null,
     maxRating: null,
+    ratingDisplay: null,
     solvedCount: null,
+    breakdown: null,
+    contests: null,
     rankTier: null,
   },
   {
@@ -77,10 +102,12 @@ export const competitiveProfiles: readonly CompetitiveProfile[] = [
     handle: "sr0030",
     url: "https://www.hackerrank.com/profile/sr0030",
     focus: "Core language fundamentals & SQL drills",
-    // Leave null until synced with verified profile snapshot.
     rating: null,
     maxRating: null,
-    solvedCount: null,
+    ratingDisplay: null,
+    solvedCount: 28,
+    breakdown: null,
+    contests: null,
     rankTier: null,
   },
   {
@@ -90,10 +117,12 @@ export const competitiveProfiles: readonly CompetitiveProfile[] = [
     handle: "RoySatvik",
     url: "https://atcoder.jp/users/RoySatvik",
     focus: "Beginner & heuristic algorithmic contests",
-    // Leave null until synced with verified profile snapshot.
-    rating: null,
+    rating: 472,
     maxRating: null,
+    ratingDisplay: "472 Rating",
     solvedCount: null,
+    breakdown: null,
+    contests: 5,
     rankTier: null,
   },
 ];

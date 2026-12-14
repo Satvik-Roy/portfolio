@@ -76,11 +76,11 @@ export function CommandPalette() {
         <div className="border-b border-border bg-surface px-4 py-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Terminal className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink">
               SPEC COMMAND PALETTE
             </span>
           </div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
             ESC TO CLOSE · ↑↓ NAVIGATE · ↵ SELECT
           </span>
         </div>
@@ -101,7 +101,7 @@ export function CommandPalette() {
 
           <Command.Group
             heading="SECTIONS & WORKBENCH"
-            className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-muted"
+            className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-muted"
           >
             <Command.Item
               value="01 Selected Systems Deployments"
@@ -180,7 +180,7 @@ export function CommandPalette() {
 
           <Command.Group
             heading="CASE STUDIES"
-            className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-muted"
+            className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-muted"
           >
             {flagshipProjects.map((project) => (
               <Command.Item
@@ -204,7 +204,7 @@ export function CommandPalette() {
 
           <Command.Group
             heading="SYSTEM ACTIONS"
-            className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-muted"
+            className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-muted"
           >
             <Command.Item
               value="Copy Email Address roysatvik2507@gmail.com"
@@ -218,7 +218,7 @@ export function CommandPalette() {
                 <Copy className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
                 <span>Copy Email ({personal.email})</span>
               </span>
-              <span className="font-mono text-[10px] uppercase text-muted">
+              <span className="font-mono text-[11px] uppercase text-muted">
                 CLIPBOARD
               </span>
             </Command.Item>
@@ -242,7 +242,7 @@ export function CommandPalette() {
                   {theme === "dark" ? "WARM PAPER (Light)" : "INDUSTRIAL CHARCOAL (Dark)"}
                 </span>
               </span>
-              <span className="font-mono text-[10px] uppercase text-muted">
+              <span className="font-mono text-[11px] uppercase text-muted">
                 THEME
               </span>
             </Command.Item>
@@ -252,7 +252,7 @@ export function CommandPalette() {
 
           <Command.Group
             heading="EXTERNAL LINKS"
-            className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-muted"
+            className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-muted"
           >
             {personal.links.map((link) => (
               <Command.Item

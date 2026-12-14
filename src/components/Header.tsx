@@ -2,9 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Command as CommandIcon } from "lucide-react";
+import { Command as CommandIcon } from "lucide-react";
 import { personal } from "@/data/personal";
 import { usePortfolio } from "./PortfolioProvider";
+import { SocialIcon } from "./SocialIcons";
 
 const navItems = [
   { code: "01", label: "SYSTEMS", href: "/#systems" },
@@ -19,7 +20,7 @@ export function Header() {
   return (
     <header className="w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition">
       <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border">
-        {/* Left Spec Cell: Identity + Coordinates + Active Indicator */}
+        {/* Left Spec Cell: Identity + Title + Location */}
         <div className="lg:col-span-4 px-5 py-3.5 flex flex-col justify-between gap-1.5 min-w-0">
           <div className="flex items-baseline justify-between gap-3">
             <Link
@@ -28,11 +29,11 @@ export function Header() {
             >
               {personal.displayName}
             </Link>
-            <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-muted shrink-0">
+            <span className="font-mono text-[11px] tracking-[0.1em] uppercase text-muted shrink-0">
               REV // 2026.1
             </span>
           </div>
-          <p className="font-sans text-xs text-muted truncate">
+          <p className="font-sans text-sm text-muted truncate">
             {personal.title}
           </p>
           <div className="flex items-center gap-2 pt-0.5">
@@ -40,7 +41,7 @@ export function Header() {
               <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full bg-accent opacity-70" />
               <span className="relative inline-flex h-2 w-2 bg-accent" />
             </span>
-            <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.06em] text-ink">
+            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink">
               {personal.activeTag}
             </span>
           </div>
@@ -76,10 +77,10 @@ export function Header() {
           </button>
         </nav>
 
-        {/* Right Spec Cell: Theme Switch + Social Channels */}
+        {/* Right Spec Cell: Theme Switch + Social Icon Buttons */}
         <div className="lg:col-span-4 px-5 py-3 flex flex-col justify-between gap-2 min-w-0">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
               THEME:
             </span>
             <button
@@ -92,7 +93,7 @@ export function Header() {
               className="inline-flex items-center gap-2 cursor-pointer group focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               <span
-                className={`font-mono text-[10px] tracking-[0.08em] uppercase transition-colors ${
+                className={`font-mono text-[11px] tracking-[0.06em] uppercase transition-colors ${
                   !isDark ? "text-ink font-semibold" : "text-muted"
                 }`}
               >
@@ -109,7 +110,7 @@ export function Header() {
                 />
               </span>
               <span
-                className={`font-mono text-[10px] tracking-[0.08em] uppercase transition-colors ${
+                className={`font-mono text-[11px] tracking-[0.06em] uppercase transition-colors ${
                   isDark ? "text-ink font-semibold" : "text-muted"
                 }`}
               >
@@ -119,20 +120,21 @@ export function Header() {
           </div>
 
           <div className="flex items-center justify-between gap-3 border-t border-border/50 pt-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
-              CHANNELS:
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+              PROFILES:
             </span>
-            <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex items-center gap-2">
               {personal.links.map((link) => (
                 <a
                   key={link.id}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink hover:text-accent transition-colors"
+                  aria-label={`${link.label} (${link.handle})`}
+                  title={`${link.label} — ${link.handle}`}
+                  className="w-8 h-8 inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent transition-colors"
                 >
-                  <span>{link.label}</span>
-                  <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                  <SocialIcon id={link.id} className="w-4 h-4" />
                 </a>
               ))}
             </div>
