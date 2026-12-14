@@ -12,6 +12,7 @@ import React, {
 } from "react";
 import { MotionConfig } from "framer-motion";
 import { personal } from "@/data/personal";
+import { dispatchFocusSection } from "@/lib/focusEvents";
 import { THEME_STORAGE_KEY, type PortfolioTheme } from "@/lib/theme";
 
 export type { PortfolioTheme };
@@ -109,6 +110,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
         target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
+    dispatchFocusSection({ sectionId: "dossier", tabId: tab });
   }, []);
 
   const copyEmail = useCallback(async () => {

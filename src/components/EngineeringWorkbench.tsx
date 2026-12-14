@@ -8,8 +8,20 @@ import { capabilities } from "@/data/capabilities";
 import { personal } from "@/data/personal";
 import { codolioSummary, competitiveProfiles } from "@/data/profiles";
 import { flagshipProjects } from "@/data/projects";
+import { useFocusFlash } from "@/lib/useFocusFlash";
 import { CountUpMetric } from "./CountUpMetric";
 import { usePortfolio, type WorkbenchTabId } from "./PortfolioProvider";
+
+const VALID_WORKBENCH_TABS: readonly WorkbenchTabId[] = [
+  "capabilities",
+  "benchmarks",
+  "profiles",
+  "background",
+];
+
+function isWorkbenchTabId(value: string): value is WorkbenchTabId {
+  return (VALID_WORKBENCH_TABS as readonly string[]).includes(value);
+}
 
 interface TabDef {
   readonly id: WorkbenchTabId;
@@ -27,6 +39,11 @@ const tabs: readonly TabDef[] = [
 export function EngineeringWorkbench() {
   const { activeTab, setActiveTab } = usePortfolio();
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const flashing = useFocusFlash("dossier", (detail) => {
+    if (detail.tabId && isWorkbenchTabId(detail.tabId)) {
+      setActiveTab(detail.tabId);
+    }
+  });
 
   const activeTabMeta = tabs.find((t) => t.id === activeTab) ?? tabs[0];
 
@@ -34,10 +51,16 @@ export function EngineeringWorkbench() {
     <section
       id="dossier"
       aria-labelledby="workbench-heading"
-      className="w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition scroll-mt-4"
+      className="w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition scroll-mt-4 lg:scroll-mt-[116px]"
     >
       {/* Workbench Header */}
-      <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
+      <div
+        data-testid="workbench-header-strip"
+        data-focus-flash={flashing ? "true" : "false"}
+        className={`border-b border-border bg-surface/60 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 ${
+          flashing ? "spec-focus-flash" : ""
+        }`}
+      >
         <h2
           id="workbench-heading"
           className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink"

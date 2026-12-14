@@ -4,18 +4,23 @@ import React from "react";
 import { Check, Copy, Mail } from "lucide-react";
 import { personal } from "@/data/personal";
 import { competitiveProfiles } from "@/data/profiles";
+import { useFocusFlash } from "@/lib/useFocusFlash";
 import { usePortfolio } from "./PortfolioProvider";
 import { SocialIcon } from "./SocialIcons";
 
 export function Footer() {
   const { copyEmail, copiedEmail } = usePortfolio();
+  const flashing = useFocusFlash("contact");
   const codolio = competitiveProfiles.find((p) => p.id === "codolio");
 
   return (
     <footer
       id="contact"
       aria-label="Contact and links footer"
-      className="w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition scroll-mt-4"
+      data-focus-flash={flashing ? "true" : "false"}
+      className={`w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition scroll-mt-4 lg:scroll-mt-[116px] ${
+        flashing ? "spec-focus-flash" : ""
+      }`}
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border">
         {/* Left: Identity */}
@@ -41,8 +46,11 @@ export function Footer() {
               type="button"
               onClick={copyEmail}
               data-testid="footer-copy-email"
+              data-focus-flash={flashing ? "true" : "false"}
               title="Copy email address"
-              className="inline-flex items-center gap-2 border border-border bg-surface/70 hover:bg-accent hover:text-accent-ink px-3 py-2 font-mono text-xs font-semibold text-ink transition-colors cursor-pointer max-w-full"
+              className={`inline-flex items-center gap-2 border border-border bg-surface/70 hover:bg-accent hover:text-accent-ink px-3 py-2 font-mono text-xs font-semibold text-ink transition-colors cursor-pointer max-w-full ${
+                flashing ? "spec-focus-flash" : ""
+              }`}
             >
               {copiedEmail ? (
                 <>

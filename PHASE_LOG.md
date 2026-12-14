@@ -25,7 +25,7 @@
   - `capabilities.ts` — Capability matrix cross-linked to verified `Crucible` & `SwiftTrack` evidence
 - **Media Assets (`public/projects/`)**:
   - `swifttrack-demo.gif` (`1200x675` animated runtime capture wired into `Hero`, `SelectedProjects`, and `/work/swifttrack` via `src/lib/projectMedia.ts` + unoptimized `next/image`)
-- **Current Phase**: Phase 4 — CGPA Injection, Grid Alignment, Case-Study Balance & Tactile Swiss Motion (Verified & Complete)
+- **Current Phase**: Phase 4.5 — Signal Orange Target-Focus Highlight & Active Section Scroll-Spy (Verified & Complete)
 
 ---
 
@@ -112,3 +112,23 @@
   - Headless Playwright (`next start` on Desktop `1440x900` & Mobile `390x844`):
     - 0 console errors, 0 page errors, 0 broken images, 0 horizontal overflow across `/`, `/work/crucible`, and `/work/swifttrack`
     - Verified `scroll-progress-bar` scroll response, interactive Hero blueprint node hover (`N02` Crucible & `N04` SwiftTrack), Tab 03 single-line row heights, Tab 04 `8.6 / 10` CGPA & removed duplicate CTA row, and `SPECIFICATION SUMMARY` tables on both case study routes
+
+---
+
+## Phase 4.5 — Target-Focus Highlight & Active Section Scroll-Spy
+
+- **Status**: Verified Complete
+- **Implemented Artifacts**:
+  - Added `@keyframes specFocusFlash` and `.spec-focus-flash` overlay animation (disabled under `prefers-reduced-motion: reduce`) in `src/app/globals.css` with theme-aware Signal Orange wash tokens (`--accent-wash`).
+  - Created typed `portfolio:focus-section` dispatcher `src/lib/focusEvents.ts` and shared re-triggerable hook `src/lib/useFocusFlash.ts`.
+  - Updated `src/components/Header.tsx` with `IntersectionObserver` + bottom-of-page scroll-spy highlighting (`01 / SYSTEMS`, `02 / DOSSIER`, `03 / CONTACT` with active Signal Orange indicator dot), and wired `Header.tsx`, `Hero.tsx`, `PortfolioProvider.tsx`, and `CommandPalette.tsx` to dispatch `portfolio:focus-section` (with `03 / CONTACT` scrolling smoothly in-place on `/`, `/work/crucible`, and `/work/swifttrack`).
+  - Wired `Footer.tsx` (`#contact` + `roysatvik2507@gmail.com` copy button), `EngineeringWorkbench.tsx` (`ENGINEERING WORKBENCH // TECHNICAL DOSSIER` strip + `tabId` switching), and `SystemsHeaderStrip.tsx` (`SELECTED SYSTEMS & DEPLOYMENTS`) to re-trigger `.spec-focus-flash` cleanly on focus events, with sticky-header `scroll-mt-[116px]` offsets.
+- **Verification Gates (Passed)**:
+  - `npm run lint`: exited 0 (0 errors, 0 warnings)
+  - `npx tsc --noEmit`: exited 0 (0 TypeScript errors under `strict: true`, 0 `any` types in `src/`)
+  - `npm run build`: exited 0 (static routes `/`, `/_not-found`, `/icon.svg`, `/opengraph-image`, `/work/crucible`, `/work/swifttrack`)
+  - Headless Playwright (`next start` on Desktop `1440x900` & Mobile `390x844`):
+    - 0 console errors, 0 page errors, 0 horizontal overflow
+    - Verified Hero `BENCHMARK LEDGER ↓` switches Workbench to Tab 02 and flashes `workbench-header-strip`
+    - Verified sticky Header scroll-spy highlights `01 / SYSTEMS`, `02 / DOSSIER`, and `03 / CONTACT` accurately
+    - Verified `03 / CONTACT` flashes both `#contact` and the copy email button (including repeated clicks at bottom of page), and stays in-place on `/work/crucible` from both Header and Command Palette

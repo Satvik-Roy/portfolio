@@ -15,6 +15,7 @@ import {
 import { personal } from "@/data/personal";
 import { competitiveProfiles } from "@/data/profiles";
 import { flagshipProjects } from "@/data/projects";
+import { dispatchFocusSection } from "@/lib/focusEvents";
 import { usePortfolio, type WorkbenchTabId } from "./PortfolioProvider";
 
 export function CommandPalette() {
@@ -23,6 +24,7 @@ export function CommandPalette() {
     toggleTheme,
     commandOpen,
     setCommandOpen,
+    setActiveTab,
     jumpToWorkbench,
     copyEmail,
     copiedEmail,
@@ -32,6 +34,16 @@ export function CommandPalette() {
 
   const navigateToSection = (hash: string, workbenchTab?: WorkbenchTabId) => {
     setCommandOpen(false);
+
+    if (hash === "#contact") {
+      const target = document.getElementById("contact");
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      dispatchFocusSection({ sectionId: "contact" });
+      return;
+    }
+
     if (pathname === "/") {
       if (workbenchTab) {
         jumpToWorkbench(workbenchTab);
@@ -41,12 +53,15 @@ export function CommandPalette() {
         if (el) {
           el.scrollIntoView({ behavior: "smooth", block: "start" });
         }
+        if (id === "systems" || id === "dossier") {
+          dispatchFocusSection({ sectionId: id });
+        }
       }
       return;
     }
 
     if (workbenchTab) {
-      jumpToWorkbench(workbenchTab);
+      setActiveTab(workbenchTab);
     }
     router.push(`/${hash}`);
   };

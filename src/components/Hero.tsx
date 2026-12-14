@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { personal } from "@/data/personal";
 import { flagshipProjects, type FlagshipSlug } from "@/data/projects";
+import { dispatchFocusSection } from "@/lib/focusEvents";
 import type { ProjectMediaMap } from "@/lib/projectMedia";
 import { CountUpMetric } from "./CountUpMetric";
 import { usePortfolio } from "./PortfolioProvider";
@@ -69,6 +70,18 @@ export function Hero({ mediaMap }: HeroProps) {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href="/#systems"
+                data-testid="hero-explore-systems"
+                onClick={(e) => {
+                  e.preventDefault();
+                  const target = document.getElementById("systems");
+                  if (target) {
+                    target.scrollIntoView({
+                      behavior: prefersReducedMotion ? "auto" : "smooth",
+                      block: "start",
+                    });
+                  }
+                  dispatchFocusSection({ sectionId: "systems" });
+                }}
                 className="inline-flex items-center gap-2 bg-accent text-accent-ink border border-border px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.1em] hover:brightness-95 transition-all"
               >
                 <span>EXPLORE SYSTEMS [02]</span>
@@ -77,6 +90,7 @@ export function Hero({ mediaMap }: HeroProps) {
 
               <button
                 type="button"
+                data-testid="hero-benchmark-ledger"
                 onClick={() => jumpToWorkbench("benchmarks")}
                 className="inline-flex items-center gap-2 border border-border bg-bg hover:bg-surface text-ink px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.1em] spec-surface-transition cursor-pointer"
               >

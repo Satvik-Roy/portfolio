@@ -1,23 +1,36 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { Command as CommandIcon } from "lucide-react";
 import { personal } from "@/data/personal";
+import { dispatchFocusSection, type FocusSectionId } from "@/lib/focusEvents";
 import { usePortfolio } from "./PortfolioProvider";
 import { SocialIcon } from "./SocialIcons";
 
-const navItems = [
-  { code: "01", label: "SYSTEMS", href: "/#systems" },
-  { code: "02", label: "DOSSIER", href: "/#dossier" },
-  { code: "03", label: "CONTACT", href: "/#contact" },
-] as const;
+interface NavItem {
+  readonly code: string;
+  readonly id: FocusSectionId;
+  readonly label: string;
+  readonly href: string;
+}
+
+const navItems: readonly NavItem[] = [
+  { code: "01", id: "systems", label: "SYSTEMS", href: "/#systems" },
+  { code: "02", id: "dossier", label: "DOSSIER", href: "/#dossier" },
+  { code: "03", id: "contact", label: "CONTACT", href: "/#contact" },
+];
 
 export function Header() {
   const { theme, toggleTheme, setCommandOpen } = usePortfolio();
   const isDark = theme === "dark";
+  const pathname = usePathname();
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const [observedSection, setObservedSection] = useState<FocusSectionId | null>(null);
+
+  const activeSection = pathname === "/" ? observedSection : null;
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -25,6 +38,103 @@ export function Header() {
     damping: 32,
     restDelta: 0.001,
   });
+
+  useEffect(() => {
+    if (pathname !== "/") {
+      return;
+    }
+
+    const sectionIds: readonly FocusSectionId[] = ["systems", "dossier", "contact"];
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) {
+      return;
+    }
+
+    const evaluateActiveSection = () => {
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 48;
+      if (atBottom) {
+        setObservedSection("contact");
+        return;
+      }
+
+      if (window.scrollY < 140) {
+        setObservedSection(null);
+        return;
+      }
+
+      const focalY = Math.round(window.innerHeight * 0.32);
+      let matched: FocusSectionId | null = null;
+
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= focalY && rect.bottom > 110) {
+          matched = id;
+        }
+      }
+
+      setObservedSection(matched);
+    };
+
+    const observer = new IntersectionObserver(
+      () => {
+        evaluateActiveSection();
+      },
+      {
+        rootMargin: "-14% 0px -45% 0px",
+        threshold: [0, 0.15, 0.35, 0.6],
+      }
+    );
+
+    for (const el of elements) {
+      observer.observe(el);
+    }
+
+    window.addEventListener("scroll", evaluateActiveSection, { passive: true });
+    window.addEventListener("resize", evaluateActiveSection, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", evaluateActiveSection);
+      window.removeEventListener("resize", evaluateActiveSection);
+    };
+  }, [pathname]);
+
+  const handleNavClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    item: NavItem
+  ) => {
+    if (item.id === "contact") {
+      event.preventDefault();
+      const target = document.getElementById("contact");
+      if (target) {
+        target.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      }
+      dispatchFocusSection({ sectionId: "contact" });
+      return;
+    }
+
+    if (pathname === "/") {
+      event.preventDefault();
+      const target = document.getElementById(item.id);
+      if (target) {
+        target.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      }
+      dispatchFocusSection({ sectionId: item.id });
+    }
+  };
 
   return (
     <header className="relative lg:sticky lg:top-0 z-40 w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition">
@@ -56,22 +166,43 @@ export function Header() {
           </div>
         </div>
 
-        {/* Center Spec Cell: Section Indices + Command Palette Trigger */}
+        {/* Center Spec Cell: Section Indices + Scroll-Spy + Command Palette */}
         <nav
           aria-label="Primary specification navigation"
           className="lg:col-span-4 px-5 py-3 flex flex-wrap items-center justify-between gap-2 min-w-0"
         >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {navItems.map((item) => (
-              <Link
-                key={item.code}
-                href={item.href}
-                className="font-mono text-[11px] tracking-[0.08em] uppercase text-ink hover:text-accent transition-colors whitespace-nowrap"
-              >
-                <span className="text-muted mr-1">{item.code} /</span>
-                {item.label}
-              </Link>
-            ))}
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <Link
+                  key={item.code}
+                  href={item.href}
+                  onClick={(e) => handleNavClick(e, item)}
+                  data-testid={`header-nav-${item.id}`}
+                  data-active={isActive ? "true" : "false"}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors whitespace-nowrap ${
+                    isActive
+                      ? "text-accent font-semibold"
+                      : "text-ink hover:text-accent"
+                  }`}
+                >
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="w-1.5 h-1.5 bg-accent shrink-0"
+                    />
+                  )}
+                  <span>
+                    <span className={isActive ? "text-accent mr-1" : "text-muted mr-1"}>
+                      {item.code} /
+                    </span>
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
 
           <button

@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { archiveProjects, flagshipProjects } from "@/data/projects";
 import type { ProjectMediaMap } from "@/lib/projectMedia";
 import { ProjectCardMedia } from "./ProjectCardMedia";
+import { SystemsHeaderStrip } from "./SystemsHeaderStrip";
 
 interface SelectedProjectsProps {
   readonly mediaMap?: ProjectMediaMap;
@@ -14,20 +15,10 @@ export function SelectedProjects({ mediaMap }: SelectedProjectsProps) {
     <section
       id="systems"
       aria-labelledby="selected-systems-heading"
-      className="w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition scroll-mt-4"
+      className="w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition scroll-mt-4 lg:scroll-mt-[116px]"
     >
       {/* Section Header */}
-      <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
-        <h2
-          id="selected-systems-heading"
-          className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink"
-        >
-          SELECTED SYSTEMS &amp; DEPLOYMENTS {"//"} 01–02
-        </h2>
-        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
-          VERIFIED FLAGSHIP BUILDS + ARCHIVE INDEX
-        </span>
-      </div>
+      <SystemsHeaderStrip />
 
       {/* 2-Column Side-by-Side Flagship Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
