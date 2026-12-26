@@ -41,7 +41,7 @@ export default function NotFound() {
             </h1>
 
             <div className="border border-border bg-surface/50 p-4 sm:p-5 space-y-2">
-              <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent font-semibold">
+              <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent-text font-semibold">
                 DIAGNOSTIC READOUT
               </div>
               <p
@@ -66,7 +66,7 @@ export default function NotFound() {
             <Link
               href="/work/crucible"
               data-testid="not-found-crucible"
-              className="inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] transition-colors"
+              className="inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent-text px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] transition-colors"
             >
               [ 01 {"//"} CRUCIBLE ]
             </Link>
@@ -74,7 +74,7 @@ export default function NotFound() {
             <Link
               href="/work/swifttrack"
               data-testid="not-found-swifttrack"
-              className="inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] transition-colors"
+              className="inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent-text px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.08em] transition-colors"
             >
               [ 02 {"//"} SWIFTTRACK ]
             </Link>
@@ -92,7 +92,7 @@ export default function NotFound() {
                 404
               </div>
             </div>
-            <div className="text-right font-mono text-[11px] uppercase tracking-[0.08em] text-accent">
+            <div className="text-right font-mono text-[11px] uppercase tracking-[0.08em] text-accent-text">
               NO MATCH
             </div>
           </div>

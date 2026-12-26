@@ -16,9 +16,10 @@ export function SystemsHeaderStrip() {
     >
       <h2
         id="selected-systems-heading"
-        className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink"
+        className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink text-balance"
       >
-        SELECTED SYSTEMS &amp; DEPLOYMENTS {"//"} 01–02
+        SELECTED SYSTEMS &amp; DEPLOYMENTS{" "}
+        <span className="whitespace-nowrap">{"//\u00A001–02"}</span>
       </h2>
       <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
         VERIFIED FLAGSHIP BUILDS + ARCHIVE INDEX

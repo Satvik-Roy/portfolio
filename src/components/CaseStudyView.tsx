@@ -37,7 +37,7 @@ export function CaseStudyView({
       <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent transition-colors"
+          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           <span>BACK TO INDEX</span>
@@ -45,13 +45,13 @@ export function CaseStudyView({
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-[11px] uppercase tracking-[0.08em] border border-border px-2.5 py-0.5 bg-bg text-ink">
-            [CASE STUDY {"//"} {caseStudy.caseNumber}]
+            CASE STUDY {"//"} {caseStudy.caseNumber}
           </span>
           <a
             href={project.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 bg-accent text-accent-ink border border-border px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] hover:brightness-95 transition-all"
+            className="inline-flex items-center gap-1.5 bg-accent text-accent-ink border border-border px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] hover:brightness-95 transition-[filter]"
           >
             <span>VIEW GITHUB REPO</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -65,7 +65,7 @@ export function CaseStudyView({
         <div className="lg:col-span-6 p-7 sm:p-9 lg:p-11 flex flex-col justify-between min-w-0">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border/50">
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent font-semibold">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent-text font-semibold">
                 {project.codename}
               </span>
               <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
@@ -73,10 +73,10 @@ export function CaseStudyView({
               </span>
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-5xl font-medium uppercase tracking-[-0.02em] leading-[1.02] text-ink mt-5">
+            <h1 className="font-serif text-3xl sm:text-5xl font-medium uppercase tracking-[-0.02em] leading-[1.02] text-ink mt-5 text-balance">
               {project.name}
             </h1>
-            <p className="font-mono text-xs uppercase tracking-[0.08em] text-accent font-semibold mt-2">
+            <p className="font-mono text-xs uppercase tracking-[0.08em] text-accent-text font-semibold mt-2 text-pretty">
               {project.tagline}
             </p>
 
@@ -86,7 +86,7 @@ export function CaseStudyView({
                 <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
                   ENGINEERING PROBLEM
                 </div>
-                <p className="font-sans text-[15px] leading-[1.65] text-ink mt-1.5">
+                <p className="font-sans text-[15px] leading-[1.65] text-ink mt-1.5 text-pretty">
                   {caseStudy.problemStatement}
                 </p>
               </div>
@@ -95,7 +95,7 @@ export function CaseStudyView({
                 <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
                   ARCHITECTURE SPECIFICATION
                 </div>
-                <p className="font-sans text-[15px] leading-[1.65] text-muted mt-1.5">
+                <p className="font-sans text-[15px] leading-[1.65] text-muted mt-1.5 text-pretty">
                   {caseStudy.architectureOverview}
                 </p>
               </div>
@@ -105,9 +105,9 @@ export function CaseStudyView({
               {project.stack.map((tech) => (
                 <span
                   key={tech}
-                  className="bg-accent text-accent-ink border border-border px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em]"
+                  className="bg-surface text-ink/85 border border-border font-mono text-[11px] uppercase tracking-[0.06em] px-2 py-0.5 rounded-[2px]"
                 >
-                  [{tech}]
+                  {tech}
                 </span>
               ))}
             </div>
@@ -123,7 +123,7 @@ export function CaseStudyView({
                     key={row.label}
                     className="grid grid-cols-1 sm:grid-cols-12 px-4 py-2.5 gap-1 sm:gap-3 items-baseline"
                   >
-                    <span className="sm:col-span-4 font-mono text-[11px] uppercase tracking-[0.08em] text-accent font-semibold">
+                    <span className="sm:col-span-4 font-mono text-[11px] uppercase tracking-[0.08em] text-accent-text font-semibold">
                       {row.label}
                     </span>
                     <span className="sm:col-span-8 font-mono text-xs text-ink">
@@ -138,7 +138,7 @@ export function CaseStudyView({
           <div className="mt-8 pt-4 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
             <Link
               href="/#dossier"
-              className="font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent transition-colors"
+              className="font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
             >
               OPEN WORKBENCH LEDGER →
             </Link>
@@ -146,7 +146,7 @@ export function CaseStudyView({
               href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent transition-colors"
+              className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
             >
               <span>SOURCE REPOSITORY</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -174,7 +174,7 @@ export function CaseStudyView({
                       </span>
                     ) : null}
                   </div>
-                  <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent font-semibold mt-1">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent-text font-semibold mt-1">
                     {metric.label}
                   </div>
                   <div className="font-sans text-xs text-muted mt-0.5">
@@ -187,11 +187,11 @@ export function CaseStudyView({
 
           {/* Media Frame (Live Image/GIF if present, Blueprint SVG fallback otherwise) */}
           <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-4">
-            <div className="flex items-center justify-between gap-2 bg-bg/95 px-3.5 py-2.5 border border-border">
+            <div className="flex items-center justify-between gap-2 bg-bg px-3.5 py-2.5 border border-border">
               <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink font-semibold">
                 {caseStudy.mediaCaption}
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent font-semibold">
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent-text font-semibold">
                 {mediaSrc ? "LIVE MEDIA" : "BLUEPRINT SVG"}
               </span>
             </div>
@@ -208,7 +208,7 @@ export function CaseStudyView({
                 />
               </div>
             ) : (
-              <div className="border border-border bg-bg/90 p-4">
+              <div className="border border-border bg-bg p-4">
                 {project.slug === "crucible" ? (
                   <CrucibleSchematicSvg reducedMotion={prefersReducedMotion} />
                 ) : (
@@ -222,14 +222,14 @@ export function CaseStudyView({
                 {project.insetLabel}
               </span>
               <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink">
-                [{project.stack.join(" · ")}]
+                {project.stack.join(" · ")}
               </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Interactive Phase 5 Spec-Sheet Simulator */}
+      {/* Interactive Architecture Simulator */}
       {project.slug === "crucible" ? <CrucibleChaosSim /> : <SpatialGridSim />}
 
       {/* Interactive 5-Stage Pipeline Stepper */}
@@ -240,7 +240,7 @@ export function CaseStudyView({
         <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
           <h2
             id="pipeline-stepper-heading"
-            className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink"
+            className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink text-balance"
           >
             {caseStudy.pipelineTitle}
           </h2>
@@ -280,7 +280,7 @@ export function CaseStudyView({
                     transition={{ duration: 0.2 }}
                   />
                 )}
-                <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent font-semibold">
+                <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent-text font-semibold">
                   STAGE {stage.step}
                 </div>
                 <div className="font-mono text-xs font-semibold text-ink mt-1.5 leading-[1.35]">
@@ -310,7 +310,7 @@ export function CaseStudyView({
                   <span className="bg-accent text-accent-ink px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]">
                     STAGE {currentStage.step}
                   </span>
-                  <h3 className="font-serif text-2xl font-medium uppercase text-ink">
+                  <h3 className="font-serif text-2xl font-medium uppercase text-ink text-balance">
                     {currentStage.title}
                   </h3>
                 </div>
@@ -321,23 +321,23 @@ export function CaseStudyView({
                       key={file}
                       className="inline-flex items-center gap-1.5 border border-border bg-surface/60 px-2.5 py-1 font-mono text-xs text-ink"
                     >
-                      <FileCode2 className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                      <FileCode2 className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
                       <span>{file}</span>
                     </span>
                   ))}
                 </div>
 
-                <p className="font-sans text-[15px] leading-[1.65] text-muted pt-1">
+                <p className="font-sans text-[15px] leading-[1.65] text-muted pt-1 text-pretty">
                   {currentStage.mechanism}
                 </p>
               </div>
 
               <div className="lg:col-span-5 border border-border bg-surface/45 p-5 sm:p-6">
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-accent font-semibold">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-accent-text font-semibold">
                   <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>VERIFIED SYSTEM INVARIANT</span>
                 </div>
-                <p className="font-sans text-[15px] leading-[1.65] text-ink mt-2.5">
+                <p className="font-sans text-[15px] leading-[1.65] text-ink mt-2.5 text-pretty">
                   {currentStage.invariant}
                 </p>
               </div>
@@ -354,7 +354,7 @@ export function CaseStudyView({
         <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
           <h2
             id="benchmark-visualizer-heading"
-            className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink"
+            className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink text-balance"
           >
             MEASURED BENCHMARKS {"//"} TELEMETRY VISUALIZER
           </h2>
@@ -373,7 +373,7 @@ export function CaseStudyView({
                 <p className="font-sans text-sm text-muted mt-1">
                   {group.subtitle}
                 </p>
-                <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent mt-2">
+                <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent-text mt-2">
                   {group.scaleNote}
                 </div>
               </div>
@@ -387,7 +387,7 @@ export function CaseStudyView({
                       </span>
                       <span
                         className={`font-mono text-xs sm:text-sm font-semibold tabular-nums shrink-0 ${
-                          item.highlight ? "text-accent" : "text-ink"
+                          item.highlight ? "text-accent-text" : "text-ink"
                         }`}
                       >
                         {item.valueDisplay}
@@ -432,10 +432,10 @@ export function CaseStudyView({
               <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
                 {spec.label}
               </div>
-              <div className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-accent mt-1">
+              <div className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-accent-text mt-1">
                 {spec.value}
               </div>
-              <div className="font-sans text-sm text-ink mt-1">
+              <div className="font-sans text-sm text-ink mt-1 text-pretty">
                 {spec.detail}
               </div>
             </div>
@@ -448,7 +448,7 @@ export function CaseStudyView({
         <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
           <h2
             id="tradeoffs-heading"
-            className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink"
+            className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink text-balance"
           >
             {caseStudy.tradeoffsHeading}
           </h2>
@@ -460,13 +460,13 @@ export function CaseStudyView({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-[1px] bg-border">
           {caseStudy.tradeoffs.map((item) => (
             <div key={item.id} className="bg-bg p-6 sm:p-8 space-y-3 min-w-0">
-              <span className="inline-block border border-border bg-surface/70 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">
+              <span className="inline-block border border-border bg-surface/70 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-accent-text">
                 {item.category}
               </span>
-              <h3 className="font-mono text-sm sm:text-[15px] font-semibold text-ink">
+              <h3 className="font-mono text-sm sm:text-[15px] font-semibold text-ink text-balance">
                 {item.title}
               </h3>
-              <p className="font-sans text-sm leading-[1.65] text-muted">
+              <p className="font-sans text-sm leading-[1.65] text-muted max-w-[56ch] text-pretty">
                 {item.detail}
               </p>
             </div>
@@ -487,7 +487,7 @@ export function CaseStudyView({
         {nextProject && (
           <Link
             href={`/work/${nextProject.slug}`}
-            className="inline-flex items-center gap-2 bg-accent text-accent-ink border border-border px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] hover:brightness-95 transition-all"
+            className="inline-flex items-center gap-2 bg-accent text-accent-ink border border-border px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] hover:brightness-95 transition-[filter]"
           >
             <span>
               NEXT CASE STUDY: {nextProject.name.toUpperCase()} [{nextProject.index}]

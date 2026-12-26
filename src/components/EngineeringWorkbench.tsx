@@ -9,7 +9,6 @@ import { personal } from "@/data/personal";
 import { codolioSummary, competitiveProfiles } from "@/data/profiles";
 import { flagshipProjects } from "@/data/projects";
 import { useFocusFlash } from "@/lib/useFocusFlash";
-import { CountUpMetric } from "./CountUpMetric";
 import { usePortfolio, type WorkbenchTabId } from "./PortfolioProvider";
 
 const VALID_WORKBENCH_TABS: readonly WorkbenchTabId[] = [
@@ -51,7 +50,7 @@ export function EngineeringWorkbench() {
     <section
       id="dossier"
       aria-labelledby="workbench-heading"
-      className="w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition scroll-mt-4 lg:scroll-mt-[116px]"
+      className="w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition scroll-mt-4 lg:scroll-mt-[76px]"
     >
       {/* Workbench Header */}
       <div
@@ -63,9 +62,11 @@ export function EngineeringWorkbench() {
       >
         <h2
           id="workbench-heading"
-          className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink"
+          className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink text-balance"
         >
-          ENGINEERING WORKBENCH {"//"} TECHNICAL DOSSIER
+          ENGINEERING WORKBENCH{" "}
+          <span className="whitespace-nowrap">{"//\u00A0TECHNICAL"}</span>{" "}
+          DOSSIER
         </h2>
         <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
           VIEW [{activeTabMeta.code}] · {activeTabMeta.label}
@@ -103,7 +104,7 @@ export function EngineeringWorkbench() {
                   transition={{ duration: 0.2 }}
                 />
               )}
-              <span className="text-accent mr-1.5">{tab.code} /</span>
+              <span className="text-accent-text mr-1.5">{tab.code} /</span>
               <span>{tab.label}</span>
             </button>
           );
@@ -132,17 +133,17 @@ export function EngineeringWorkbench() {
                   >
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent font-semibold">
+                        <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent-text font-semibold">
                           {cap.domain}
                         </span>
                         <span className="font-mono text-[11px] uppercase tracking-[0.05em] border border-border px-2.5 py-0.5 bg-surface/60 text-ink">
                           {cap.proof.metricBadge}
                         </span>
                       </div>
-                      <h3 className="font-mono text-sm sm:text-[15px] font-semibold text-ink mt-3">
+                      <h3 className="font-mono text-sm sm:text-[15px] font-semibold text-ink mt-3 text-balance">
                         {cap.skill}
                       </h3>
-                      <p className="font-sans text-sm leading-[1.6] text-muted mt-2">
+                      <p className="font-sans text-sm leading-[1.6] text-muted mt-2 text-pretty">
                         {cap.summary}
                       </p>
                     </div>
@@ -154,7 +155,7 @@ export function EngineeringWorkbench() {
                       </span>
                       <Link
                         href={`/work/${cap.proof.projectSlug}`}
-                        className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.08em] font-semibold text-ink hover:text-accent transition-colors shrink-0"
+                        className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.08em] font-semibold text-ink hover:text-accent-text transition-colors shrink-0"
                       >
                         <span>{cap.proof.projectName}</span>
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -180,7 +181,7 @@ export function EngineeringWorkbench() {
                       </div>
                       <Link
                         href={`/work/${project.slug}`}
-                        className="font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent transition-colors"
+                        className="font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
                       >
                         CASE STUDY →
                       </Link>
@@ -207,7 +208,7 @@ export function EngineeringWorkbench() {
                               <td className="py-3.5 pr-4 font-sans text-sm text-muted">
                                 {row.metric}
                               </td>
-                              <td className="py-3.5 pr-4 font-mono text-sm font-semibold tabular-nums text-accent whitespace-nowrap">
+                              <td className="py-3.5 pr-4 font-mono text-sm font-semibold tabular-nums text-accent-text whitespace-nowrap">
                                 {row.measured}
                               </td>
                               <td className="py-3.5 pr-4 font-mono text-[11px] uppercase text-muted whitespace-nowrap">
@@ -230,7 +231,7 @@ export function EngineeringWorkbench() {
                             <span className="font-mono text-xs font-semibold text-ink">
                               {row.metric}
                             </span>
-                            <span className="font-mono text-sm font-semibold tabular-nums text-accent shrink-0">
+                            <span className="font-mono text-sm font-semibold tabular-nums text-accent-text shrink-0">
                               {row.measured}
                             </span>
                           </div>
@@ -254,9 +255,9 @@ export function EngineeringWorkbench() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-[1px] bg-border border-b border-border">
                   <div className="bg-bg px-6 py-5 min-w-0">
                     <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-ink">
-                      <CountUpMetric target={codolioSummary.totalSolved} />
+                      {codolioSummary.totalSolved}
                     </div>
-                    <div className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-accent mt-1">
+                    <div className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-accent-text mt-1">
                       QUESTIONS SOLVED
                     </div>
                     <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted mt-1">
@@ -267,9 +268,9 @@ export function EngineeringWorkbench() {
 
                   <div className="bg-bg px-6 py-5 min-w-0">
                     <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-ink">
-                      <CountUpMetric target={codolioSummary.maxStreak} suffix="-DAY" />
+                      {codolioSummary.maxStreak}-DAY
                     </div>
-                    <div className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-accent mt-1">
+                    <div className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-accent-text mt-1">
                       MAX STREAK
                     </div>
                     <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted mt-1">
@@ -279,9 +280,9 @@ export function EngineeringWorkbench() {
 
                   <div className="bg-bg px-6 py-5 min-w-0">
                     <div className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-ink">
-                      <CountUpMetric target={codolioSummary.contestsAttended} />
+                      {codolioSummary.contestsAttended}
                     </div>
-                    <div className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-accent mt-1">
+                    <div className="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-accent-text mt-1">
                       CONTESTS ATTENDED
                     </div>
                     <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted mt-1">
@@ -343,7 +344,7 @@ export function EngineeringWorkbench() {
                             </span>
                           )}
                           {profile.rankTier && (
-                            <span className="border border-accent text-accent px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em]">
+                            <span className="border border-accent text-accent-text px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em]">
                               {profile.rankTier}
                             </span>
                           )}
@@ -387,7 +388,7 @@ export function EngineeringWorkbench() {
                 <div className="lg:col-span-6 bg-bg p-6 sm:p-7 space-y-5 flex flex-col justify-between">
                   <div className="space-y-5">
                     <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/60">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent font-semibold">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent-text font-semibold">
                         ACADEMIC RECORD
                       </span>
                       <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
@@ -396,7 +397,7 @@ export function EngineeringWorkbench() {
                     </div>
 
                     <div>
-                      <h3 className="font-serif text-xl sm:text-2xl font-medium uppercase text-ink">
+                      <h3 className="font-serif text-xl sm:text-2xl font-medium uppercase text-ink text-balance">
                         {personal.education.institution}
                       </h3>
                       <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted mt-1.5">
@@ -429,7 +430,7 @@ export function EngineeringWorkbench() {
                         <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
                           CGPA (3-SEM AVG)
                         </div>
-                        <div className="font-mono text-2xl font-semibold tabular-nums text-accent mt-1.5">
+                        <div className="font-mono text-2xl font-semibold tabular-nums text-accent-text mt-1.5">
                           {personal.education.cgpa}
                         </div>
                         <p className="font-mono text-[11px] uppercase tracking-[0.05em] text-muted mt-1">
@@ -444,7 +445,7 @@ export function EngineeringWorkbench() {
                 <div className="lg:col-span-6 bg-bg p-6 sm:p-7 flex flex-col justify-between gap-5">
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/60">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent font-semibold">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent-text font-semibold">
                         HONORS &amp; DOSSIER SUMMARY
                       </span>
                     </div>
@@ -468,7 +469,7 @@ export function EngineeringWorkbench() {
                       </div>
                     ))}
 
-                    <p className="font-sans text-sm sm:text-[15px] leading-[1.65] text-muted">
+                    <p className="font-sans text-sm sm:text-[15px] leading-[1.65] text-muted text-pretty">
                       {personal.dossierBio}
                     </p>
                   </div>

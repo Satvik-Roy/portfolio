@@ -36,8 +36,8 @@ export function ProjectCardMedia({
   }
 
   return (
-    <div className="border border-border bg-bg/95 p-3 sm:p-4 h-56 sm:h-64 flex items-center justify-center overflow-hidden">
-      <div className="w-full max-w-[490px]">
+    <div className="border border-border bg-bg p-3 sm:p-4 min-h-[224px] sm:h-64 flex items-center justify-center sm:overflow-hidden">
+      <div className="w-full sm:max-w-[540px]">
         {slug === "crucible" ? (
           <CrucibleSchematicSvg reducedMotion={prefersReducedMotion} />
         ) : (

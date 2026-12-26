@@ -191,11 +191,11 @@ export function SpatialGridSim() {
       <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
         <h2
           id="spatial-grid-lab-heading"
-          className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink"
+          className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink text-balance"
         >
           INTERACTIVE LAB {"//"} 9x9 SPATIALGRID VS LINEAR SCAN
         </h2>
-        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent font-semibold">
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent-text font-semibold">
           MAX_DELTA = 0.045° · 0.01° CELL PARTITIONING
         </span>
       </div>
@@ -221,7 +221,7 @@ export function SpatialGridSim() {
                     : "border-border bg-bg hover:bg-surface text-ink"
                 }`}
               >
-                [{option.label}]
+                {option.label}
               </button>
             );
           })}
@@ -232,7 +232,7 @@ export function SpatialGridSim() {
             data-testid="spatial-probe-mode"
             className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] ${
               isAutoSweeping
-                ? "border-accent text-accent bg-bg"
+                ? "border-accent text-accent-text bg-bg"
                 : "border-border text-muted bg-surface/60"
             }`}
           >
@@ -242,7 +242,7 @@ export function SpatialGridSim() {
               }`}
               aria-hidden="true"
             />
-            <span>{isAutoSweeping ? "[ AUTO-PROBE ]" : "[ MANUAL ]"}</span>
+            <span>{isAutoSweeping ? "AUTO-PROBE" : "MANUAL"}</span>
           </span>
           <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
             HOVER OR TAP ANY CELL TO PROBE 3×3 NEIGHBORHOOD
@@ -327,10 +327,10 @@ export function SpatialGridSim() {
 
           {/* Spatial Partition Explanation Card */}
           <div className="md:col-span-5 border border-border bg-bg p-5 space-y-4">
-            <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent font-semibold">
+            <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-accent-text font-semibold">
               SPATIAL PROBE TELEMETRY
             </div>
-            <p className="font-sans text-sm leading-[1.6] text-muted">
+            <p className="font-sans text-sm leading-[1.6] text-muted text-pretty">
               A driver query inside cell{" "}
               <span className="font-mono font-semibold text-ink">
                 ({activeCell.col}, {activeCell.row})
@@ -351,7 +351,7 @@ export function SpatialGridSim() {
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted">3×3 WINDOW COVERAGE</span>
-                <span className="font-semibold tabular-nums text-accent">
+                <span className="font-semibold tabular-nums text-accent-text">
                   {neighborCellsCount}/81 CELLS ({cellCoveragePercent}%)
                 </span>
               </div>
@@ -393,7 +393,7 @@ export function SpatialGridSim() {
           </div>
           <div
             data-testid="spatial-window-count"
-            className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-accent mt-1"
+            className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-accent-text mt-1"
           >
             {windowOrdersCount.toLocaleString("en-US")}{" "}
             <span className="text-xs font-normal text-muted">
@@ -408,7 +408,7 @@ export function SpatialGridSim() {
           </div>
           <div
             data-testid="spatial-speedup"
-            className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-accent mt-1"
+            className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-accent-text mt-1"
           >
             {densityMeta.speedup}
           </div>

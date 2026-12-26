@@ -99,7 +99,7 @@ export function CommandPalette() {
         {/* Modal Spec Header */}
         <div className="border-b border-border bg-surface px-4 py-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Terminal className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+            <Terminal className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
             <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink">
               SPEC COMMAND PALETTE
             </span>
@@ -110,17 +110,17 @@ export function CommandPalette() {
         </div>
 
         {/* Search Input */}
-        <div className="border-b border-border px-4 py-3 flex items-center gap-2">
-          <span className="font-mono text-xs text-accent font-semibold">&gt;</span>
+        <div className="border-b border-border focus-within:border-accent px-4 py-3 flex items-center gap-2 transition-colors">
+          <span className="font-mono text-xs text-accent-text font-semibold">&gt;</span>
           <Command.Input
             value={search}
             onValueChange={setSearch}
-            placeholder="Jump to systems, benchmark ledger, case studies, or copy email..."
+            placeholder="Jump to systems, benchmark ledger, case studies, or copy email…"
             className="w-full bg-transparent text-sm font-mono text-ink placeholder:text-muted focus:outline-none"
           />
         </div>
 
-        <Command.List className="max-h-[360px] overflow-y-auto p-2 space-y-2">
+        <Command.List className="max-h-[360px] overflow-y-auto overscroll-contain p-2 space-y-2">
           <Command.Empty className="px-4 py-8 text-center font-mono text-xs uppercase tracking-[0.08em] text-muted">
             NO MATCHING SPECIFICATION ENTRY
           </Command.Empty>
@@ -233,8 +233,8 @@ export function CommandPalette() {
             className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-muted"
           >
             <Command.Item
-              value="e copy email roysatvik2507@gmail.com"
-              keywords={["[E]", "E", "copy", "email", "clipboard"]}
+              value="copy email roysatvik2507@gmail.com"
+              keywords={["copy", "email", "clipboard"]}
               onSelect={() => {
                 void copyEmail();
                 handleOpenChange(false);
@@ -242,8 +242,8 @@ export function CommandPalette() {
               className="flex items-center justify-between gap-2 px-3 py-2 border border-transparent cursor-pointer font-mono text-xs text-ink"
             >
               <span className="flex items-center gap-2">
-                <Copy className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-                <span>[E] Copy Email ({personal.email})</span>
+                <Copy className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
+                <span>Copy Email ({personal.email})</span>
               </span>
               <span className="font-mono text-[11px] uppercase text-muted">
                 CLIPBOARD
@@ -251,10 +251,8 @@ export function CommandPalette() {
             </Command.Item>
 
             <Command.Item
-              value="t toggle theme warm paper industrial charcoal light dark"
+              value="toggle theme warm paper industrial charcoal light dark"
               keywords={[
-                "[T]",
-                "T",
                 "toggle",
                 "theme",
                 "warm paper",
@@ -270,12 +268,12 @@ export function CommandPalette() {
             >
               <span className="flex items-center gap-2">
                 {theme === "dark" ? (
-                  <Sun className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                  <Sun className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
                 ) : (
-                  <Moon className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                  <Moon className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
                 )}
                 <span>
-                  [T] Toggle Theme —{" "}
+                  Toggle Theme —{" "}
                   {theme === "dark" ? "WARM PAPER (Light)" : "INDUSTRIAL CHARCOAL (Dark)"}
                 </span>
               </span>

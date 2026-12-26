@@ -1,28 +1,20 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { personal } from "@/data/personal";
 import { flagshipProjects, type FlagshipSlug } from "@/data/projects";
 import { dispatchFocusSection } from "@/lib/focusEvents";
-import type { ProjectMediaMap } from "@/lib/projectMedia";
-import { CountUpMetric } from "./CountUpMetric";
 import { usePortfolio } from "./PortfolioProvider";
-import { SplitFlapFocus } from "./SplitFlapFocus";
 import {
   CrucibleSchematicSvg,
   SwiftTrackSchematicSvg,
   type SchematicNodeInfo,
 } from "./ProjectSchematics";
 
-interface HeroProps {
-  readonly mediaMap?: ProjectMediaMap;
-}
-
-export function Hero({ mediaMap }: HeroProps) {
+export function Hero() {
   const [activeSlug, setActiveSlug] = useState<FlagshipSlug>("crucible");
   const [hoveredNode, setHoveredNode] = useState<SchematicNodeInfo | null>(null);
   const [pinnedNode, setPinnedNode] = useState<SchematicNodeInfo | null>(null);
@@ -33,7 +25,6 @@ export function Hero({ mediaMap }: HeroProps) {
     flagshipProjects.find((item) => item.slug === activeSlug) ??
     flagshipProjects[0];
 
-  const activeMediaSrc = mediaMap?.[activeProject.slug] ?? null;
   const displayedNode = hoveredNode ?? pinnedNode;
 
   const handleProjectSwitch = (slug: FlagshipSlug) => {
@@ -55,22 +46,20 @@ export function Hero({ mediaMap }: HeroProps) {
               <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
                 SPEC {"//"} 00-OVERVIEW
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-accent font-semibold">
+              <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-accent-text font-semibold">
                 {personal.status}
               </span>
             </div>
 
-            <h1 className="font-serif font-medium uppercase tracking-[-0.02em] leading-[0.98] text-[clamp(2rem,3.6vw,3.45rem)] text-ink mt-6">
+            <h1 className="font-serif font-medium uppercase tracking-[-0.02em] leading-[0.98] text-[clamp(2rem,3.6vw,3.45rem)] text-ink mt-6 text-balance">
               {personal.heroHeadline}
             </h1>
 
-            <p className="font-sans text-[15px] leading-[1.65] text-muted mt-5 max-w-[56ch]">
+            <p className="font-sans text-[15px] leading-[1.65] text-muted mt-5 max-w-[56ch] text-pretty">
               {personal.heroBio}
             </p>
 
-            <SplitFlapFocus />
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/#systems"
                 data-testid="hero-explore-systems"
@@ -85,7 +74,7 @@ export function Hero({ mediaMap }: HeroProps) {
                   }
                   dispatchFocusSection({ sectionId: "systems" });
                 }}
-                className="inline-flex items-center gap-2 bg-accent text-accent-ink border border-border px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.1em] hover:brightness-95 transition-all"
+                className="inline-flex items-center gap-2 bg-accent text-accent-ink border border-border px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.1em] hover:brightness-95 transition-[filter]"
               >
                 <span>EXPLORE SYSTEMS [02]</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -107,7 +96,7 @@ export function Hero({ mediaMap }: HeroProps) {
           <div className="border-t border-border grid grid-cols-2 sm:grid-cols-4">
             <div className="border-r border-b sm:border-b-0 border-border p-4 sm:p-5 min-w-0">
               <div className="font-mono text-xl sm:text-2xl font-semibold tabular-nums tracking-tight text-ink">
-                <CountUpMetric target={39.2} decimals={1} suffix="k" />
+                39.2k
               </div>
               <div className="font-mono text-[11px] uppercase tracking-[0.05em] text-muted mt-1 leading-[1.35]">
                 C++ Broker Ops/s
@@ -116,7 +105,7 @@ export function Hero({ mediaMap }: HeroProps) {
 
             <div className="sm:border-r border-b sm:border-b-0 border-border p-4 sm:p-5 min-w-0">
               <div className="font-mono text-xl sm:text-2xl font-semibold tabular-nums tracking-tight text-ink">
-                <CountUpMetric target={1.69} decimals={2} suffix="s" />
+                1.69s
               </div>
               <div className="font-mono text-[11px] uppercase tracking-[0.05em] text-muted mt-1 leading-[1.35]">
                 SIGKILL Chaos Recovery
@@ -125,7 +114,7 @@ export function Hero({ mediaMap }: HeroProps) {
 
             <div className="border-r border-border p-4 sm:p-5 min-w-0">
               <div className="font-mono text-xl sm:text-2xl font-semibold tabular-nums tracking-tight text-ink">
-                <CountUpMetric target={847} suffix="/s" />
+                847/s
               </div>
               <div className="font-mono text-[11px] uppercase tracking-[0.05em] text-muted mt-1 leading-[1.35]">
                 Postgres DAG Dispatch
@@ -133,7 +122,7 @@ export function Hero({ mediaMap }: HeroProps) {
             </div>
 
             <div className="p-4 sm:p-5 bg-surface/60 min-w-0">
-              <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent font-semibold">
+              <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent-text font-semibold">
                 SPECIALIZATION:
               </div>
               <div className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink mt-1.5 leading-[1.45]">
@@ -146,11 +135,11 @@ export function Hero({ mediaMap }: HeroProps) {
         {/* Right Column: Interactive Technical Blueprint Stage */}
         <div className="lg:col-span-6 bg-blueprint-grid relative flex flex-col justify-between min-w-0">
           {/* Top Blueprint Spec Bar */}
-          <div className="border-b border-border bg-bg/95 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="border-b border-border bg-bg px-5 py-3 flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs uppercase tracking-[0.08em] text-ink font-medium">
               {activeProject.blueprintTitle}
             </span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.06em] border border-accent px-2.5 py-0.5 text-accent font-semibold">
+            <span className="font-mono text-[11px] uppercase tracking-[0.06em] border border-accent px-2.5 py-0.5 text-accent-text font-semibold">
               {activeProject.verificationTag}
             </span>
           </div>
@@ -209,7 +198,7 @@ export function Hero({ mediaMap }: HeroProps) {
                   <span className="inline-block w-2 h-2 bg-accent shrink-0" aria-hidden="true" />
                   <span
                     data-testid="hero-inset-heading"
-                    className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent font-semibold truncate"
+                    className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent-text font-semibold truncate"
                   >
                     {displayedNode
                       ? `NODE ${displayedNode.code} // ${displayedNode.title}`
@@ -220,9 +209,9 @@ export function Hero({ mediaMap }: HeroProps) {
                   <button
                     type="button"
                     onClick={() => setPinnedNode(null)}
-                    className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted hover:text-accent cursor-pointer shrink-0"
+                    className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted hover:text-accent-text cursor-pointer shrink-0"
                   >
-                    [RESET]
+                    RESET
                   </button>
                 ) : (
                   <span className="font-mono text-[11px] text-muted shrink-0">
@@ -231,23 +220,9 @@ export function Hero({ mediaMap }: HeroProps) {
                 )}
               </div>
 
-              {activeMediaSrc && (
-                <div className="mt-3 border border-border bg-surface/50 p-1.5">
-                  <Image
-                    src={activeMediaSrc}
-                    alt={`${activeProject.name} live runtime telemetry preview`}
-                    width={1200}
-                    height={675}
-                    unoptimized
-                    data-testid={`hero-inset-media-${activeProject.slug}`}
-                    className="w-full h-32 object-cover object-top block"
-                  />
-                </div>
-              )}
-
               <p
                 data-testid="hero-inset-summary"
-                className="font-sans text-sm leading-[1.55] text-ink mt-2.5"
+                className="font-sans text-sm leading-[1.55] text-ink mt-2.5 text-pretty"
               >
                 {displayedNode ? displayedNode.role : activeProject.insetSummary}
               </p>
@@ -260,7 +235,7 @@ export function Hero({ mediaMap }: HeroProps) {
                 </span>
                 <Link
                   href={`/work/${activeProject.slug}`}
-                  className="font-mono text-[11px] uppercase tracking-[0.08em] font-semibold text-ink hover:text-accent transition-colors whitespace-nowrap"
+                  className="font-mono text-[11px] uppercase tracking-[0.08em] font-semibold text-ink hover:text-accent-text transition-colors whitespace-nowrap"
                 >
                   OPEN SPEC →
                 </Link>
@@ -298,7 +273,7 @@ export function Hero({ mediaMap }: HeroProps) {
                     />
                   )}
                   <span className="block">
-                    [{project.index} {"//"} {project.name.toUpperCase()}]
+                    {project.index} {"//"} {project.name.toUpperCase()}
                   </span>
                 </button>
               );

@@ -485,60 +485,62 @@ export function CrucibleChaosSim() {
     y: number
   ) => {
     const colors = getNodeColors(task.status);
+    const badgeLabel = `${task.id} · ${task.status}`;
+    const badgeWidth = Math.max(104, Math.ceil(badgeLabel.length * 7.2 + 16));
     return (
       <g key={task.id} transform={`translate(${x}, ${y})`}>
         <rect
-          width="162"
-          height="78"
+          width="212"
+          height="92"
           fill="var(--bg)"
           stroke={colors.stroke}
           strokeWidth={task.status === "LEASED" || task.status === "REAPED" ? "1.75" : "1.25"}
         />
-        <rect width="74" height="18" fill={colors.badgeFill} />
+        <rect width={badgeWidth} height="22" fill={colors.badgeFill} />
         <text
-          x="7"
-          y="12.5"
+          x="8"
+          y="15"
           fill={colors.badgeText}
-          fontSize="9"
+          fontSize="11"
           fontWeight="700"
           fontFamily="var(--font-jetbrains-mono)"
         >
-          {task.id} · {task.status}
+          {badgeLabel}
         </text>
         <text
-          x="154"
-          y="12.5"
+          x="204"
+          y="15"
           textAnchor="end"
           fill="var(--muted)"
-          fontSize="9"
+          fontSize="11"
           fontFamily="var(--font-jetbrains-mono)"
         >
           ep:{task.epoch}
         </text>
         <text
-          x="8"
-          y="37"
+          x="10"
+          y="44"
           fill="var(--ink)"
-          fontSize="11"
+          fontSize="13"
           fontWeight="600"
           fontFamily="var(--font-jetbrains-mono)"
         >
           {task.name}
         </text>
         <text
-          x="8"
-          y="53"
+          x="10"
+          y="64"
           fill="var(--muted)"
-          fontSize="9"
+          fontSize="11"
           fontFamily="var(--font-jetbrains-mono)"
         >
           {task.owner ? `owner: ${task.owner}` : task.sha256 ?? "awaiting upstream"}
         </text>
         <text
-          x="8"
-          y="67"
-          fill={task.sha256 ? "var(--accent)" : "var(--muted)"}
-          fontSize="8.5"
+          x="10"
+          y="82"
+          fill={task.sha256 ? "var(--accent-text)" : "var(--muted)"}
+          fontSize="11"
           fontFamily="var(--font-jetbrains-mono)"
         >
           {task.sha256 ? "VERIFIED ARTIFACT" : "MVCC ROW LOCK"}
@@ -556,11 +558,11 @@ export function CrucibleChaosSim() {
       <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2">
         <h2
           id="crucible-chaos-lab-heading"
-          className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink"
+          className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-ink text-balance"
         >
           INTERACTIVE LAB {"//"} LEASE_EPOCH FENCING &amp; SIGKILL RECOVERY
         </h2>
-        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent font-semibold">
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent-text font-semibold">
           SIMULATED MVCC + REAPER STATE MACHINE
         </span>
       </div>
@@ -573,9 +575,9 @@ export function CrucibleChaosSim() {
             data-testid="crucible-sim-run"
             data-idle={sim.runMode === "idle" ? "true" : "false"}
             onClick={handleRunDag}
-            className={`inline-flex items-center gap-2 border px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 border px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer ${
               sim.runMode === "idle"
-                ? "bg-accent text-white border-border hover:brightness-95"
+                ? "bg-accent text-accent-ink border-border hover:brightness-95"
                 : "bg-surface/70 text-ink border-border hover:bg-surface hover:border-accent"
             }`}
           >
@@ -594,7 +596,7 @@ export function CrucibleChaosSim() {
                 : "bg-surface/40 text-muted opacity-55 cursor-not-allowed"
             }`}
           >
-            <Zap className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+            <Zap className="w-3.5 h-3.5 text-accent-text" aria-hidden="true" />
             <span>SIGKILL WORKER-1</span>
           </button>
 
@@ -639,31 +641,31 @@ export function CrucibleChaosSim() {
 
       {/* Diamond DAG Blueprint Canvas */}
       <div className="bg-blueprint-grid p-5 sm:p-8">
-        <div className="border border-border bg-bg/95 p-4 sm:p-5">
+        <div className="border border-border bg-bg p-4 sm:p-5">
           <svg
-            viewBox="0 0 640 218"
+            viewBox="0 0 820 236"
             className="w-full h-auto block select-none"
             role="img"
             aria-label="Interactive 4-node diamond DAG showing task leasing, artifact sha256 handoff, and epoch fencing"
           >
             {/* Orthogonal DAG edges */}
             <g stroke="var(--border)" strokeWidth="1.25" fill="none">
-              <path d="M 182 109 L 210 109 L 210 55 L 238 55" />
-              <path d="M 182 109 L 210 109 L 210 163 L 238 163" />
-              <path d="M 400 55 L 428 55 L 428 109 L 456 109" />
-              <path d="M 400 163 L 428 163 L 428 109 L 456 109" />
+              <path d="M 232 118 L 268 118 L 268 62 L 304 62" />
+              <path d="M 232 118 L 268 118 L 268 174 L 304 174" />
+              <path d="M 516 62 L 552 62 L 552 118 L 588 118" />
+              <path d="M 516 174 L 552 174 L 552 118 L 588 118" />
             </g>
 
             {/* Edge artifact tags when parent succeeded */}
             {sim.tasks.T1.sha256 && (
-              <g transform="translate(184, 96)">
-                <rect width="50" height="15" fill="var(--accent)" />
+              <g transform="translate(236, 108)">
+                <rect width="64" height="20" fill="var(--surface)" stroke="var(--accent)" strokeWidth="1.25" />
                 <text
-                  x="25"
-                  y="10.5"
+                  x="32"
+                  y="14"
                   textAnchor="middle"
-                  fill="var(--accent-ink)"
-                  fontSize="8"
+                  fill="var(--accent-text)"
+                  fontSize="11"
                   fontWeight="700"
                   fontFamily="var(--font-jetbrains-mono)"
                 >
@@ -672,14 +674,14 @@ export function CrucibleChaosSim() {
               </g>
             )}
             {(sim.tasks.T2.sha256 || sim.tasks.T3.sha256) && (
-              <g transform="translate(402, 96)">
-                <rect width="50" height="15" fill="var(--accent)" />
+              <g transform="translate(520, 108)">
+                <rect width="64" height="20" fill="var(--surface)" stroke="var(--accent)" strokeWidth="1.25" />
                 <text
-                  x="25"
-                  y="10.5"
+                  x="32"
+                  y="14"
                   textAnchor="middle"
-                  fill="var(--accent-ink)"
-                  fontSize="8"
+                  fill="var(--accent-text)"
+                  fontSize="11"
                   fontWeight="700"
                   fontFamily="var(--font-jetbrains-mono)"
                 >
@@ -688,10 +690,10 @@ export function CrucibleChaosSim() {
               </g>
             )}
 
-            {renderNode(sim.tasks.T1, 20, 70)}
-            {renderNode(sim.tasks.T2, 238, 16)}
-            {renderNode(sim.tasks.T3, 238, 124)}
-            {renderNode(sim.tasks.T4, 456, 70)}
+            {renderNode(sim.tasks.T1, 20, 72)}
+            {renderNode(sim.tasks.T2, 304, 16)}
+            {renderNode(sim.tasks.T3, 304, 128)}
+            {renderNode(sim.tasks.T4, 588, 72)}
           </svg>
         </div>
 
@@ -730,7 +732,7 @@ export function CrucibleChaosSim() {
           </div>
           <div
             data-testid="crucible-sim-epoch"
-            className="font-mono text-lg font-semibold tabular-nums text-accent mt-0.5"
+            className="font-mono text-lg font-semibold tabular-nums text-accent-text mt-0.5"
           >
             ep:{sim.activeEpoch}
           </div>

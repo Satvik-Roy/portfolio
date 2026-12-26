@@ -40,7 +40,7 @@ export function Footer() {
       id="contact"
       aria-label="Contact and links footer"
       data-focus-flash={flashing ? "true" : "false"}
-      className={`w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition scroll-mt-4 lg:scroll-mt-[116px] ${
+      className={`w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition scroll-mt-4 lg:scroll-mt-[76px] ${
         flashing ? "spec-focus-flash" : ""
       }`}
     >
@@ -81,7 +81,7 @@ export function Footer() {
             >
               {inlineCopied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 shrink-0 text-accent" aria-hidden="true" />
+                  <Check className="w-3.5 h-3.5 shrink-0 text-accent-text" aria-hidden="true" />
                   <span>COPIED</span>
                 </>
               ) : (
@@ -96,7 +96,7 @@ export function Footer() {
               href={`mailto:${personal.email}`}
               aria-label={`Email ${personal.email}`}
               title={`Email ${personal.email}`}
-              className="w-9 h-9 inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent transition-colors shrink-0"
+              className="w-9 h-9 inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent-text transition-colors shrink-0"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />
             </a>
@@ -114,7 +114,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 aria-label={`${link.label} (${link.handle})`}
                 title={`${link.label} — ${link.handle}`}
-                className="w-9 h-9 inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent transition-colors"
+                className="w-9 h-9 inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent-text transition-colors"
               >
                 <SocialIcon id={link.id} className="w-4 h-4" />
               </a>
@@ -126,7 +126,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 aria-label={`Codolio (@${codolio.handle})`}
                 title={`Codolio — @${codolio.handle}`}
-                className="w-9 h-9 inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent transition-colors"
+                className="w-9 h-9 inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent-text transition-colors"
               >
                 <SocialIcon id="codolio" className="w-4 h-4" />
               </a>

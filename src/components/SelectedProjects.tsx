@@ -15,7 +15,7 @@ export function SelectedProjects({ mediaMap }: SelectedProjectsProps) {
     <section
       id="systems"
       aria-labelledby="selected-systems-heading"
-      className="w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition scroll-mt-4 lg:scroll-mt-[116px]"
+      className="w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition scroll-mt-4 lg:scroll-mt-[76px]"
     >
       {/* Section Header */}
       <SystemsHeaderStrip />
@@ -42,19 +42,19 @@ export function SelectedProjects({ mediaMap }: SelectedProjectsProps) {
                 </div>
 
                 {/* Title + Short Tagline */}
-                <h3 className="font-serif text-2xl sm:text-[32px] font-medium uppercase tracking-[-0.015em] leading-[1.08] text-ink mt-4">
+                <h3 className="font-serif text-2xl sm:text-[32px] font-medium uppercase tracking-[-0.015em] leading-[1.08] text-ink mt-4 text-balance">
                   {project.name}
                 </h3>
-                <p className="font-mono text-xs uppercase tracking-[0.06em] text-accent font-semibold mt-1.5">
+                <p className="font-mono text-xs uppercase tracking-[0.06em] text-accent-text font-semibold mt-1.5 text-pretty">
                   {project.tagline}
                 </p>
 
                 {/* Short 2-line Summary */}
-                <p className="font-sans text-sm sm:text-[15px] leading-[1.6] text-muted mt-3.5">
+                <p className="font-sans text-sm sm:text-[15px] leading-[1.6] text-muted mt-3.5 text-pretty">
                   {project.summary}
                 </p>
 
-                {/* Sharp Signal Orange [STACK] Badges */}
+                {/* Neutral Spec-Sheet Stack Pills */}
                 <div
                   className="flex flex-wrap gap-2 mt-4"
                   aria-label={`${project.name} technology stack`}
@@ -62,23 +62,31 @@ export function SelectedProjects({ mediaMap }: SelectedProjectsProps) {
                   {project.stack.map((tech) => (
                     <span
                       key={tech}
-                      className="inline-block bg-accent text-accent-ink border border-border px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em]"
+                      className="inline-block bg-surface text-ink/85 border border-border font-mono text-[11px] uppercase tracking-[0.06em] px-2 py-0.5 rounded-[2px]"
                     >
-                      [{tech}]
+                      {tech}
                     </span>
                   ))}
                 </div>
 
                 {/* Clean Media / Blueprint Frame */}
-                <div className="mt-6 border border-border bg-blueprint-grid p-3.5 sm:p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-border/50">
+                <div
+                  className={`mt-6 border border-border p-3.5 sm:p-4 space-y-3 ${
+                    mediaSrc ? "bg-surface" : "bg-blueprint-grid"
+                  }`}
+                >
+                  <div
+                    className={`flex items-center justify-between gap-2 pb-2 border-b border-border/50 ${
+                      mediaSrc ? "" : "bg-bg border border-border px-2.5 py-1.5"
+                    }`}
+                  >
                     <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
                       {mediaSrc
                         ? `RUNTIME // ${project.slug.toUpperCase()}`
                         : `SCHEMATIC // ${project.slug.toUpperCase()}`}
                     </span>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent font-semibold">
-                      {mediaSrc ? "LIVE TELEMETRY" : "BLUEPRINT SPEC"}
+                    <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent-text font-semibold">
+                      {mediaSrc ? "RUNTIME CAPTURE" : "BLUEPRINT SPEC"}
                     </span>
                   </div>
 
@@ -131,7 +139,7 @@ export function SelectedProjects({ mediaMap }: SelectedProjectsProps) {
                     href={project.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent transition-colors"
+                    className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
                   >
                     <span>GITHUB</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -160,16 +168,16 @@ export function SelectedProjects({ mediaMap }: SelectedProjectsProps) {
             {item.stack.map((tech) => (
               <span
                 key={tech}
-                className="border border-border bg-bg px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-ink"
+                className="inline-block bg-surface text-ink/85 border border-border font-mono text-[11px] uppercase tracking-[0.06em] px-2 py-0.5 rounded-[2px]"
               >
-                [{tech}]
+                {tech}
               </span>
             ))}
             <a
               href={item.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 border border-border bg-bg hover:bg-surface px-3 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent transition-colors"
+              className="inline-flex items-center gap-1 border border-border bg-bg hover:bg-surface px-3 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
             >
               <span>GITHUB</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />

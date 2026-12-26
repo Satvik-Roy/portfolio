@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { Command as CommandIcon } from "lucide-react";
 import { personal } from "@/data/personal";
+import { competitiveProfiles } from "@/data/profiles";
 import { dispatchFocusSection, type FocusSectionId } from "@/lib/focusEvents";
 import { usePortfolio } from "./PortfolioProvider";
 import { SocialIcon } from "./SocialIcons";
@@ -29,6 +30,7 @@ export function Header() {
   const pathname = usePathname();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [observedSection, setObservedSection] = useState<FocusSectionId | null>(null);
+  const codolio = competitiveProfiles.find((p) => p.id === "codolio");
 
   const activeSection = pathname === "/" ? observedSection : null;
 
@@ -138,146 +140,147 @@ export function Header() {
 
   return (
     <header className="relative lg:sticky lg:top-0 z-40 w-full max-w-[1440px] mx-auto border-x border-b border-border bg-bg spec-surface-transition">
-      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border">
-        {/* Left Spec Cell: Identity + Title + Location */}
-        <div className="lg:col-span-4 px-5 py-3.5 flex flex-col justify-between gap-1.5 min-w-0">
-          <div className="flex items-baseline justify-between gap-3">
-            <Link
-              href="/"
-              className="font-mono text-sm font-semibold tracking-[0.14em] uppercase text-ink hover:text-accent transition-colors"
-            >
-              {personal.displayName}
-            </Link>
-            <span className="font-mono text-[11px] tracking-[0.1em] uppercase text-muted shrink-0">
-              REV {"//"} 2026.1
-            </span>
-          </div>
-          <p className="font-sans text-sm text-muted truncate">
-            {personal.title}
-          </p>
-          <div className="flex items-center gap-2 pt-0.5">
-            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-              <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full bg-accent opacity-70" />
-              <span className="relative inline-flex h-2 w-2 bg-accent" />
-            </span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink">
+      <div className="px-4 sm:px-5 py-2.5 lg:py-0 lg:h-[60px] flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-4 gap-y-2.5">
+        {/* Left: Brand + Static Location Marker */}
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2.5 gap-y-1 min-w-0 shrink-0">
+          <Link
+            href="/"
+            className="font-mono text-sm font-semibold tracking-[0.14em] uppercase text-ink hover:text-accent-text transition-colors whitespace-nowrap"
+          >
+            {personal.displayName}
+          </Link>
+          <span
+            className="hidden sm:inline-block lg:hidden xl:inline-block h-3.5 w-[1px] bg-border shrink-0"
+            aria-hidden="true"
+          />
+          <div className="flex lg:hidden xl:flex items-center gap-1.5 min-w-0">
+            <span
+              className="inline-block w-[6px] h-[6px] bg-muted shrink-0"
+              aria-hidden="true"
+            />
+            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted whitespace-nowrap">
               {personal.activeTag}
             </span>
           </div>
         </div>
 
-        {/* Center Spec Cell: Section Indices + Scroll-Spy + Command Palette */}
+        {/* Center: Section Indices + Scroll-Spy + Command Palette */}
         <nav
           aria-label="Primary specification navigation"
-          className="lg:col-span-4 px-5 py-3 flex flex-wrap items-center justify-between gap-2 min-w-0"
+          className="flex flex-wrap lg:flex-nowrap items-center gap-x-3.5 xl:gap-x-4 gap-y-2 min-w-0"
         >
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <Link
-                  key={item.code}
-                  href={item.href}
-                  onClick={(e) => handleNavClick(e, item)}
-                  data-testid={`header-nav-${item.id}`}
-                  data-active={isActive ? "true" : "false"}
-                  aria-current={isActive ? "location" : undefined}
-                  className={`inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors whitespace-nowrap ${
-                    isActive
-                      ? "text-accent font-semibold"
-                      : "text-ink hover:text-accent"
-                  }`}
-                >
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="w-1.5 h-1.5 bg-accent shrink-0"
-                    />
-                  )}
-                  <span>
-                    <span className={isActive ? "text-accent mr-1" : "text-muted mr-1"}>
-                      {item.code} /
-                    </span>
-                    {item.label}
+          {navItems.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <Link
+                key={item.code}
+                href={item.href}
+                onClick={(e) => handleNavClick(e, item)}
+                data-testid={`header-nav-${item.id}`}
+                data-active={isActive ? "true" : "false"}
+                aria-current={isActive ? "location" : undefined}
+                className={`inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors whitespace-nowrap ${
+                  isActive
+                    ? "text-accent-text font-semibold"
+                    : "text-ink hover:text-accent-text"
+                }`}
+              >
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="w-1.5 h-1.5 bg-accent shrink-0"
+                  />
+                )}
+                <span>
+                  <span className={isActive ? "text-accent-text mr-1" : "text-muted mr-1"}>
+                    {item.code} /
                   </span>
-                </Link>
-              );
-            })}
-          </div>
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
 
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
             data-testid="cmdk-trigger"
             aria-label="Open command palette"
-            className="inline-flex items-center gap-1.5 border border-border bg-surface/60 hover:bg-surface hover:border-accent px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink spec-surface-transition cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 border border-border bg-surface hover:border-accent px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink spec-surface-transition cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <CommandIcon className="w-3 h-3 text-accent" aria-hidden="true" />
+            <CommandIcon className="w-3 h-3 text-accent-text" aria-hidden="true" />
             <span>[⌘K]</span>
           </button>
         </nav>
 
-        {/* Right Spec Cell: Theme Switch + Social Icon Buttons */}
-        <div className="lg:col-span-4 px-5 py-3 flex flex-col justify-between gap-2 min-w-0">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
-              THEME:
+        {/* Right: Single-Row Theme Switch + Synced Social Icons */}
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 min-w-0 shrink-0">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isLight}
+            aria-label="Warm Paper light theme"
+            data-testid="theme-toggle"
+            onClick={toggleTheme}
+            className="inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-accent whitespace-nowrap"
+          >
+            <span
+              className={`font-mono text-[11px] tracking-[0.06em] uppercase transition-colors ${
+                !isLight ? "text-ink font-semibold" : "text-muted"
+              }`}
+            >
+              <span className="hidden xl:inline">INDUSTRIAL </span>CHARCOAL
             </span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isLight}
-              aria-label="Switch to Warm Paper bright theme"
-              data-testid="theme-toggle"
-              onClick={toggleTheme}
-              className="inline-flex items-center gap-2 cursor-pointer group focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            <span
+              aria-hidden="true"
+              className="relative inline-flex items-center w-9 h-4 border border-border bg-surface p-[2px] spec-surface-transition shrink-0"
             >
               <span
-                className={`font-mono text-[11px] tracking-[0.06em] uppercase transition-colors ${
-                  !isLight ? "text-ink font-semibold" : "text-muted"
+                className={`block w-3 h-3 bg-accent transition-transform duration-150 motion-reduce:transition-none ${
+                  isLight ? "translate-x-[18px]" : "translate-x-0"
                 }`}
-              >
-                INDUSTRIAL CHARCOAL
-              </span>
-              <span
-                aria-hidden="true"
-                className="relative inline-flex items-center w-9 h-4 border border-border bg-surface p-[2px] spec-surface-transition"
-              >
-                <span
-                  className={`block w-3 h-3 bg-accent transition-transform duration-150 motion-reduce:transition-none ${
-                    isLight ? "translate-x-[18px]" : "translate-x-0"
-                  }`}
-                />
-              </span>
-              <span
-                className={`font-mono text-[11px] tracking-[0.06em] uppercase transition-colors ${
-                  isLight ? "text-ink font-semibold" : "text-muted"
-                }`}
-              >
-                WARM PAPER
-              </span>
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 border-t border-border/50 pt-2">
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
-              PROFILES:
+              />
             </span>
-            <div className="flex items-center gap-2">
-              {personal.links.map((link) => (
-                <a
-                  key={link.id}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${link.label} (${link.handle})`}
-                  title={`${link.label} — ${link.handle}`}
-                  className="w-8 h-8 inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent transition-colors"
-                >
-                  <SocialIcon id={link.id} className="w-4 h-4" />
-                </a>
-              ))}
-            </div>
+            <span
+              className={`font-mono text-[11px] tracking-[0.06em] uppercase transition-colors ${
+                isLight ? "text-ink font-semibold" : "text-muted"
+              }`}
+            >
+              <span className="hidden xl:inline">WARM </span>PAPER
+            </span>
+          </button>
+
+          <span
+            className="hidden sm:inline-block h-4 w-[1px] bg-border shrink-0"
+            aria-hidden="true"
+          />
+
+          <div className="flex items-center gap-1.5">
+            {personal.links.map((link) => (
+              <a
+                key={link.id}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${link.label} (${link.handle})`}
+                title={`${link.label} — ${link.handle}`}
+                className="w-8 h-8 inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent-text transition-colors"
+              >
+                <SocialIcon id={link.id} className="w-4 h-4" />
+              </a>
+            ))}
+            {codolio && (
+              <a
+                href={codolio.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Codolio (@${codolio.handle})`}
+                title={`Codolio — @${codolio.handle}`}
+                className="w-8 h-8 inline-flex items-center justify-center border border-border bg-bg hover:bg-surface hover:border-accent text-ink hover:text-accent-text transition-colors"
+              >
+                <SocialIcon id="codolio" className="w-4 h-4" />
+              </a>
+            )}
           </div>
         </div>
       </div>
