@@ -10,7 +10,9 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
-import { MotionConfig } from "framer-motion";
+import dynamic from "next/dynamic";
+import { LazyMotion, MotionConfig } from "framer-motion";
+import { Check } from "lucide-react";
 import { personal } from "@/data/personal";
 import { dispatchFocusSection } from "@/lib/focusEvents";
 import { DEFAULT_THEME, THEME_STORAGE_KEY, type PortfolioTheme } from "@/lib/theme";
@@ -18,7 +20,35 @@ import { DEFAULT_THEME, THEME_STORAGE_KEY, type PortfolioTheme } from "@/lib/the
 export type { PortfolioTheme };
 export type WorkbenchTabId = "capabilities" | "benchmarks" | "profiles" | "background";
 
+const VALID_TABS: readonly WorkbenchTabId[] = [
+  "capabilities",
+  "benchmarks",
+  "profiles",
+  "background",
+];
+
+function isValidTab(value: string | null): value is WorkbenchTabId {
+  return value !== null && (VALID_TABS as readonly string[]).includes(value);
+}
+
 const THEME_CHANGE_EVENT = "satvik-theme-change";
+
+const loadMotionFeatures = () =>
+  import("@/lib/motionFeatures").then((mod) => mod.default);
+
+const LazyCommandPalette = dynamic(
+  () => import("./CommandPalette").then((mod) => mod.CommandPalette),
+  { ssr: false }
+);
+
+function getPreferredScrollBehavior(): ScrollBehavior {
+  if (typeof window === "undefined") {
+    return "auto";
+  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
+}
 
 interface PortfolioContextValue {
   theme: PortfolioTheme;
@@ -29,6 +59,7 @@ interface PortfolioContextValue {
   jumpToWorkbench: (tab?: WorkbenchTabId) => void;
   commandOpen: boolean;
   setCommandOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  preloadCommandPalette: () => void;
   copiedEmail: boolean;
   copyEmail: () => Promise<void>;
 }
@@ -70,6 +101,22 @@ function getServerThemeSnapshot(): PortfolioTheme {
   return DEFAULT_THEME;
 }
 
+function syncTabUrlParam(tab: WorkbenchTabId): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  const url = new URL(window.location.href);
+  if (url.pathname !== "/") {
+    return;
+  }
+  url.searchParams.set("tab", tab);
+  const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (nextUrl !== currentUrl) {
+    window.history.replaceState(null, "", nextUrl);
+  }
+}
+
 export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore(
     subscribeTheme,
@@ -77,10 +124,53 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     getServerThemeSnapshot
   );
 
-  const [activeTab, setActiveTab] = useState<WorkbenchTabId>("capabilities");
-  const [commandOpen, setCommandOpen] = useState<boolean>(false);
+  const [activeTab, setActiveTabState] = useState<WorkbenchTabId>("capabilities");
+  const [commandOpen, setCommandOpenState] = useState<boolean>(false);
+  const [hasOpenedCommand, setHasOpenedCommand] = useState<boolean>(false);
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
   const copyTimerRef = useRef<number | null>(null);
+  const preloadedRef = useRef<boolean>(false);
+
+  const setActiveTab = useCallback((tab: WorkbenchTabId) => {
+    setActiveTabState(tab);
+    syncTabUrlParam(tab);
+  }, []);
+
+  const setCommandOpen: React.Dispatch<React.SetStateAction<boolean>> = useCallback(
+    (value) => {
+      setCommandOpenState((prev) => {
+        const next = typeof value === "function" ? value(prev) : value;
+        if (next) {
+          setHasOpenedCommand(true);
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  const preloadCommandPalette = useCallback(() => {
+    if (preloadedRef.current) {
+      return;
+    }
+    preloadedRef.current = true;
+    void import("./CommandPalette");
+  }, []);
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const param = new URLSearchParams(window.location.search).get("tab");
+      if (isValidTab(param)) {
+        setActiveTabState(param);
+      }
+    };
+
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => {
+      window.removeEventListener("popstate", syncFromUrl);
+    };
+  }, []);
 
   const setTheme = useCallback((next: PortfolioTheme) => {
     if (typeof document === "undefined") {
@@ -100,18 +190,24 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     setTheme(theme === "dark" ? "light" : "dark");
   }, [theme, setTheme]);
 
-  const jumpToWorkbench = useCallback((tab?: WorkbenchTabId) => {
-    if (tab) {
-      setActiveTab(tab);
-    }
-    if (typeof document !== "undefined") {
-      const target = document.getElementById("dossier");
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+  const jumpToWorkbench = useCallback(
+    (tab?: WorkbenchTabId) => {
+      if (tab) {
+        setActiveTab(tab);
       }
-    }
-    dispatchFocusSection({ sectionId: "dossier", tabId: tab });
-  }, []);
+      if (typeof document !== "undefined") {
+        const target = document.getElementById("dossier");
+        if (target) {
+          target.scrollIntoView({
+            behavior: getPreferredScrollBehavior(),
+            block: "start",
+          });
+        }
+      }
+      dispatchFocusSection({ sectionId: "dossier", tabId: tab });
+    },
+    [setActiveTab]
+  );
 
   const copyEmail = useCallback(async () => {
     let copied = false;
@@ -166,7 +262,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
         window.clearTimeout(copyTimerRef.current);
       }
     };
-  }, []);
+  }, [setCommandOpen]);
 
   const value = useMemo<PortfolioContextValue>(
     () => ({
@@ -178,6 +274,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       jumpToWorkbench,
       commandOpen,
       setCommandOpen,
+      preloadCommandPalette,
       copiedEmail,
       copyEmail,
     }),
@@ -186,8 +283,11 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       toggleTheme,
       setTheme,
       activeTab,
+      setActiveTab,
       jumpToWorkbench,
       commandOpen,
+      setCommandOpen,
+      preloadCommandPalette,
       copiedEmail,
       copyEmail,
     ]
@@ -195,7 +295,23 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <PortfolioContext.Provider value={value}>
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      <LazyMotion features={loadMotionFeatures} strict>
+        <MotionConfig reducedMotion="user">
+          {children}
+          {hasOpenedCommand ? <LazyCommandPalette /> : null}
+          {copiedEmail ? (
+            <div
+              role="status"
+              aria-live="polite"
+              data-testid="copy-toast"
+              className="fixed bottom-5 right-5 z-50 border border-border bg-accent text-accent-ink px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] flex items-center gap-2"
+            >
+              <Check className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>COPIED {personal.email} TO CLIPBOARD</span>
+            </div>
+          ) : null}
+        </MotionConfig>
+      </LazyMotion>
     </PortfolioContext.Provider>
   );
 }

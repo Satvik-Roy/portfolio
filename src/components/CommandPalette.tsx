@@ -6,7 +6,6 @@ import { Command } from "cmdk";
 import {
   ArrowRight,
   ArrowUpRight,
-  Check,
   Copy,
   Moon,
   Sun,
@@ -27,11 +26,16 @@ export function CommandPalette() {
     setActiveTab,
     jumpToWorkbench,
     copyEmail,
-    copiedEmail,
   } = usePortfolio();
   const router = useRouter();
   const pathname = usePathname();
   const [search, setSearch] = useState<string>("");
+
+  const getScrollBehavior = (): ScrollBehavior =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth";
 
   const handleOpenChange = (open: boolean) => {
     setCommandOpen(open);
@@ -46,7 +50,7 @@ export function CommandPalette() {
     if (hash === "#contact") {
       const target = document.getElementById("contact");
       if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
       }
       dispatchFocusSection({ sectionId: "contact" });
       return;
@@ -59,7 +63,7 @@ export function CommandPalette() {
         const id = hash.replace(/^#/, "");
         const el = document.getElementById(id);
         if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          el.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
         }
         if (id === "systems" || id === "dossier") {
           dispatchFocusSection({ sectionId: id });
@@ -70,6 +74,8 @@ export function CommandPalette() {
 
     if (workbenchTab) {
       setActiveTab(workbenchTab);
+      router.push(`/?tab=${workbenchTab}${hash}`);
+      return;
     }
     router.push(`/${hash}`);
   };
@@ -322,19 +328,6 @@ export function CommandPalette() {
           </Command.Group>
         </Command.List>
       </Command.Dialog>
-
-      {/* Clipboard Toast Feedback */}
-      {copiedEmail && (
-        <div
-          role="status"
-          aria-live="polite"
-          data-testid="copy-toast"
-          className="fixed bottom-5 right-5 z-50 border border-border bg-accent text-accent-ink px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] flex items-center gap-2"
-        >
-          <Check className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>COPIED {personal.email} TO CLIPBOARD</span>
-        </div>
-      )}
     </>
   );
 }

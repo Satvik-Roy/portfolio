@@ -3,8 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
-import { Command as CommandIcon } from "lucide-react";
+import { m, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { personal } from "@/data/personal";
 import { competitiveProfiles } from "@/data/profiles";
 import { dispatchFocusSection, type FocusSectionId } from "@/lib/focusEvents";
@@ -25,7 +24,7 @@ const navItems: readonly NavItem[] = [
 ];
 
 export function Header() {
-  const { theme, toggleTheme, setCommandOpen } = usePortfolio();
+  const { theme, toggleTheme, setCommandOpen, preloadCommandPalette } = usePortfolio();
   const isLight = theme === "light";
   const pathname = usePathname();
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -47,11 +46,14 @@ export function Header() {
     }
 
     const sectionIds: readonly FocusSectionId[] = ["systems", "dossier", "contact"];
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
+    const cachedSections = sectionIds
+      .map((id) => {
+        const el = document.getElementById(id);
+        return el ? { id, el } : null;
+      })
+      .filter((entry): entry is { id: FocusSectionId; el: HTMLElement } => entry !== null);
 
-    if (elements.length === 0) {
+    if (cachedSections.length === 0) {
       return;
     }
 
@@ -72,9 +74,7 @@ export function Header() {
       const focalY = Math.round(window.innerHeight * 0.32);
       let matched: FocusSectionId | null = null;
 
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (!el) continue;
+      for (const { id, el } of cachedSections) {
         const rect = el.getBoundingClientRect();
         if (rect.top <= focalY && rect.bottom > 110) {
           matched = id;
@@ -94,7 +94,7 @@ export function Header() {
       }
     );
 
-    for (const el of elements) {
+    for (const { el } of cachedSections) {
       observer.observe(el);
     }
 
@@ -145,7 +145,7 @@ export function Header() {
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-2.5 gap-y-1 min-w-0 shrink-0">
           <Link
             href="/"
-            className="font-mono text-sm font-semibold tracking-[0.14em] uppercase text-ink hover:text-accent-text transition-colors whitespace-nowrap"
+            className="min-h-[28px] inline-flex items-center font-mono text-sm font-semibold tracking-[0.14em] uppercase text-ink hover:text-accent-text transition-colors whitespace-nowrap"
           >
             {personal.displayName}
           </Link>
@@ -179,7 +179,7 @@ export function Header() {
                 data-testid={`header-nav-${item.id}`}
                 data-active={isActive ? "true" : "false"}
                 aria-current={isActive ? "location" : undefined}
-                className={`inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors whitespace-nowrap ${
+                className={`min-h-[28px] inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors whitespace-nowrap ${
                   isActive
                     ? "text-accent-text font-semibold"
                     : "text-ink hover:text-accent-text"
@@ -204,11 +204,12 @@ export function Header() {
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
+            onMouseEnter={preloadCommandPalette}
+            onFocus={preloadCommandPalette}
             data-testid="cmdk-trigger"
             aria-label="Open command palette"
-            className="inline-flex items-center gap-1.5 border border-border bg-surface hover:border-accent px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink spec-surface-transition cursor-pointer shrink-0 whitespace-nowrap"
+            className="min-h-[28px] inline-flex items-center justify-center border border-border bg-surface hover:border-accent px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink spec-surface-transition cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <CommandIcon className="w-3 h-3 text-accent-text" aria-hidden="true" />
             <span>[⌘K]</span>
           </button>
         </nav>
@@ -222,7 +223,7 @@ export function Header() {
             aria-label="Warm Paper light theme"
             data-testid="theme-toggle"
             onClick={toggleTheme}
-            className="inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-accent whitespace-nowrap"
+            className="min-h-[28px] inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-accent whitespace-nowrap"
           >
             <span
               className={`font-mono text-[11px] tracking-[0.06em] uppercase transition-colors ${
@@ -286,7 +287,7 @@ export function Header() {
       </div>
 
       {/* Scroll Progress Hairline */}
-      <motion.div
+      <m.div
         aria-hidden="true"
         data-testid="scroll-progress-bar"
         style={{ scaleX: prefersReducedMotion ? scrollYProgress : scaleX }}

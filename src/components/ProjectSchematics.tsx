@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { m } from "framer-motion";
 
 export interface SchematicNodeInfo {
   readonly id: string;
@@ -24,28 +24,28 @@ export const crucibleSchematicNodes: readonly SchematicNodeInfo[] = [
     code: "N02",
     title: "MVCC LEASE QUEUE",
     subtitle: "EPOCH FENCED DISPATCH",
-    role: "Claims ready tasks via PostgreSQL 16 FOR UPDATE SKIP LOCKED + partial dispatch index + LISTEN/NOTIFY at 847.6 tasks/s with zero duplicate claims.",
+    role: "Claims ready tasks via PostgreSQL 16 FOR UPDATE SKIP LOCKED + partial dispatch index + LISTEN/NOTIFY at 1,026.66 tasks/s (c=32) with zero duplicate claims.",
   },
   {
     id: "n03",
     code: "N03",
     title: "DOCKER SANDBOX",
-    subtitle: "19MB MINIMAL IMAGE",
-    role: "Executes untrusted eval tasks inside hardened OCI containers (MemorySwap=Memory, PidsLimit, NetworkMode: none, ReadonlyRootfs) via Docker SDK.",
+    subtitle: "19.9 MB WORKER IMAGE",
+    role: "19.9 MB worker binary executes untrusted eval tasks inside hardened OCI containers (MemorySwap=Memory, PidsLimit, NetworkMode: none, ReadonlyRootfs) via Docker SDK.",
   },
   {
     id: "n04",
     code: "N04",
     title: "SHA-256 HANDOFF",
-    subtitle: "64KiB EPOCH GUARD",
-    role: "Extracts __CRUCIBLE_ARTIFACT__= blocks up to 64KiB with SHA-256 checksums using top-down runs -> tasks -> task_artifacts locking to reject zombie writes.",
+    subtitle: "64 KiB EPOCH GUARD",
+    role: "Extracts __CRUCIBLE_ARTIFACT__= blocks up to 64 KiB with SHA-256 checksums using top-down runs -> tasks -> task_artifacts locking to reject zombie writes.",
   },
   {
     id: "n05",
     code: "N05",
     title: "SSE TELEMETRY",
     subtitle: "LIVE DAG EVENTS",
-    role: "Multiplexes real-time task state transitions and 256KiB NUL-sanitized BoundedLogSink chunks over Server-Sent Events to connected clients.",
+    role: "Multiplexes real-time task state transitions and 256 KiB NUL-sanitized BoundedLogSink chunks over Server-Sent Events to connected clients.",
   },
 ];
 
@@ -61,7 +61,7 @@ export const swifttrackSchematicNodes: readonly SchematicNodeInfo[] = [
     id: "n02",
     code: "N02",
     title: "POLL() BROKER",
-    subtitle: "8.96MB PEAK RSS",
+    subtitle: "8.96 MB PEAK RSS",
     role: "Multiplexes non-blocking TCP sockets via poll() + O_NONBLOCK in C++17, sustaining 39,229 ops/s across 20 concurrent publishers at 1.926 ms p99.",
   },
   {
@@ -75,7 +75,7 @@ export const swifttrackSchematicNodes: readonly SchematicNodeInfo[] = [
     id: "n04",
     code: "N04",
     title: "SPATIALGRID",
-    subtitle: "6.61X ACCELERATION",
+    subtitle: "6.61x ACCELERATION",
     role: "Partitions coordinates into a 0.01-deg SpatialGrid index, delivering up to 6.61x proximity query speedup (5.72x at N=10,000 active orders).",
   },
   {
@@ -88,16 +88,61 @@ export const swifttrackSchematicNodes: readonly SchematicNodeInfo[] = [
 ];
 
 const crucibleCallouts: readonly string[] = [
-  "1.69S SIGKILL RECOVERY",
-  "847.6 TASKS/S DISPATCH",
-  "SHA-256 64KiB FENCED",
+  "1.69s SIGKILL RECOVERY",
+  "1,026.7 TASKS/S DISPATCH",
+  "SHA-256 64 KiB FENCED",
 ];
 
 const swifttrackCallouts: readonly string[] = [
   "39.2K OPS/S BROKER",
-  "1.93MS P99 LATENCY",
-  "6.61X SPATIALGRID",
+  "1.93 ms P99 LATENCY",
+  "6.61x SPATIALGRID",
 ];
+
+function useSvgAnimationActive(reducedMotion: boolean): {
+  svgRef: React.RefObject<SVGSVGElement | null>;
+  animateActive: boolean;
+} {
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [inView, setInView] = useState<boolean>(true);
+  const [docVisible, setDocVisible] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      return;
+    }
+
+    const node = svgRef.current;
+    const observer =
+      node && typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              setInView(entries.some((entry) => entry.isIntersecting));
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+
+    if (observer && node) {
+      observer.observe(node);
+    }
+
+    const handleVisibility = () => {
+      setDocVisible(!document.hidden);
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [reducedMotion]);
+
+  return {
+    svgRef,
+    animateActive: !reducedMotion && inView && docVisible,
+  };
+}
 
 interface SchematicProps {
   readonly reducedMotion: boolean;
@@ -211,7 +256,7 @@ function getInteractiveNodeProps(
     role: "button" as const,
     "aria-label": `${node.code} ${node.title}: ${node.role}`,
     "data-testid": `blueprint-node-${slug}-${node.code.toLowerCase()}`,
-    className: "cursor-pointer focus:outline-none",
+    className: "schematic-node cursor-pointer focus:outline-none",
     onMouseEnter: () => onNodeHover?.(node),
     onMouseLeave: () => onNodeHover?.(null),
     onFocus: () => onNodeHover?.(node),
@@ -233,6 +278,7 @@ export function CrucibleSchematicSvg({
   onNodeSelect,
 }: SchematicProps) {
   const [n01, n02, n03, n04, n05] = crucibleSchematicNodes;
+  const { svgRef, animateActive } = useSvgAnimationActive(reducedMotion);
 
   return (
     <>
@@ -246,6 +292,7 @@ export function CrucibleSchematicSvg({
       />
 
       <svg
+        ref={svgRef}
         viewBox="0 0 680 264"
         className="hidden sm:block w-full h-auto select-none"
         role="img"
@@ -262,7 +309,7 @@ export function CrucibleSchematicSvg({
         </g>
 
         {/* Signal Orange animated pulse overlay along orthogonal paths */}
-        {!reducedMotion && (
+        {animateActive && (
           <g
             stroke="var(--accent)"
             strokeWidth="1.25"
@@ -287,30 +334,30 @@ export function CrucibleSchematicSvg({
         />
 
         {/* Animated telemetry packet pulses */}
-        {!reducedMotion && (
+        {animateActive && (
           <>
-            <motion.circle
+            <m.circle
               r="3.2"
               fill="var(--accent)"
               initial={{ cx: 180, cy: 86 }}
               animate={{ cx: [180, 232] }}
               transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
             />
-            <motion.circle
+            <m.circle
               r="3.2"
               fill="var(--accent)"
               initial={{ cx: 432, cy: 86 }}
               animate={{ cx: [432, 484] }}
               transition={{ duration: 1.4, delay: 0.3, repeat: Infinity, ease: "linear" }}
             />
-            <motion.circle
+            <m.circle
               r="3.2"
               fill="var(--accent)"
               initial={{ cx: 574, cy: 124 }}
               animate={{ cx: [574, 574, 432], cy: [124, 210, 210] }}
               transition={{ duration: 2.1, delay: 0.6, repeat: Infinity, ease: "linear" }}
             />
-            <motion.circle
+            <m.circle
               r="3.2"
               fill="var(--accent)"
               initial={{ cx: 232, cy: 210 }}
@@ -442,7 +489,7 @@ export function CrucibleSchematicSvg({
             fontSize="11"
             fontFamily="var(--font-jetbrains-mono)"
           >
-            19MB MINIMAL IMAGE
+            19.9 MB WORKER IMAGE
           </text>
         </g>
 
@@ -484,7 +531,7 @@ export function CrucibleSchematicSvg({
             fontSize="11"
             fontFamily="var(--font-jetbrains-mono)"
           >
-            64KiB EPOCH GUARD
+            64 KiB EPOCH GUARD
           </text>
         </g>
 
@@ -541,64 +588,64 @@ export function CrucibleSchematicSvg({
           />
           <text
             x="96"
-            y="16"
+            y="16.5"
             textAnchor="middle"
             fill="var(--accent-text)"
-            fontSize="11"
+            fontSize="12"
             fontWeight="600"
             fontFamily="var(--font-jetbrains-mono)"
           >
-            1.69S SIGKILL RECOVERY
+            1.69s SIGKILL RECOVERY
           </text>
         </g>
 
-        <g transform="translate(236, 136)">
+        <g transform="translate(228, 136)">
           <rect
-            width="192"
+            width="208"
             height="24"
             fill="var(--surface)"
             stroke="var(--accent)"
             strokeWidth="1.25"
           />
           <text
-            x="96"
-            y="16"
+            x="104"
+            y="16.5"
             textAnchor="middle"
             fill="var(--accent-text)"
-            fontSize="11"
+            fontSize="12"
             fontWeight="600"
             fontFamily="var(--font-jetbrains-mono)"
           >
-            847.6 TASKS/S DISPATCH
+            1,026.7 TASKS/S DISPATCH
           </text>
         </g>
 
         <path
-          d="M 432 234 L 484 234"
+          d="M 432 234 L 480 234"
           stroke="var(--accent)"
           strokeWidth="1.25"
           strokeDasharray="3 2"
           fill="none"
         />
 
-        <g transform="translate(484, 222)">
+        <g transform="translate(480, 222)">
           <rect
-            width="180"
+            width="184"
             height="24"
             fill="var(--surface)"
             stroke="var(--accent)"
             strokeWidth="1.25"
           />
           <text
-            x="90"
-            y="16"
+            x="92"
+            y="16.5"
             textAnchor="middle"
             fill="var(--accent-text)"
-            fontSize="11"
+            fontSize="12"
             fontWeight="600"
             fontFamily="var(--font-jetbrains-mono)"
           >
-            SHA-256 64KiB FENCED
+            SHA-256 64 KiB FENCED
           </text>
         </g>
       </svg>
@@ -613,6 +660,7 @@ export function SwiftTrackSchematicSvg({
   onNodeSelect,
 }: SchematicProps) {
   const [n01, n02, n03, n04, n05] = swifttrackSchematicNodes;
+  const { svgRef, animateActive } = useSvgAnimationActive(reducedMotion);
 
   return (
     <>
@@ -626,6 +674,7 @@ export function SwiftTrackSchematicSvg({
       />
 
       <svg
+        ref={svgRef}
         viewBox="0 0 680 264"
         className="hidden sm:block w-full h-auto select-none"
         role="img"
@@ -642,7 +691,7 @@ export function SwiftTrackSchematicSvg({
         </g>
 
         {/* Signal Orange animated pulse overlay along orthogonal paths */}
-        {!reducedMotion && (
+        {animateActive && (
           <g
             stroke="var(--accent)"
             strokeWidth="1.25"
@@ -666,30 +715,30 @@ export function SwiftTrackSchematicSvg({
           fill="none"
         />
 
-        {!reducedMotion && (
+        {animateActive && (
           <>
-            <motion.circle
+            <m.circle
               r="3.2"
               fill="var(--accent)"
               initial={{ cx: 172, cy: 86 }}
               animate={{ cx: [172, 216] }}
               transition={{ duration: 1.1, repeat: Infinity, ease: "linear" }}
             />
-            <motion.circle
+            <m.circle
               r="3.2"
               fill="var(--accent)"
               initial={{ cx: 406, cy: 86 }}
               animate={{ cx: [406, 478] }}
               transition={{ duration: 1.2, delay: 0.25, repeat: Infinity, ease: "linear" }}
             />
-            <motion.circle
+            <m.circle
               r="3.2"
               fill="var(--accent)"
               initial={{ cx: 571, cy: 124 }}
               animate={{ cy: [124, 172] }}
               transition={{ duration: 1.0, delay: 0.5, repeat: Infinity, ease: "linear" }}
             />
-            <motion.circle
+            <m.circle
               r="3.2"
               fill="var(--accent)"
               initial={{ cx: 478, cy: 210 }}
@@ -779,7 +828,7 @@ export function SwiftTrackSchematicSvg({
             fontSize="11"
             fontFamily="var(--font-jetbrains-mono)"
           >
-            8.96MB PEAK RSS
+            8.96 MB PEAK RSS
           </text>
         </g>
 
@@ -863,7 +912,7 @@ export function SwiftTrackSchematicSvg({
             fontSize="11"
             fontFamily="var(--font-jetbrains-mono)"
           >
-            6.61X ACCELERATION
+            6.61x ACCELERATION
           </text>
         </g>
 
@@ -920,10 +969,10 @@ export function SwiftTrackSchematicSvg({
           />
           <text
             x="86"
-            y="16"
+            y="16.5"
             textAnchor="middle"
             fill="var(--accent-text)"
-            fontSize="11"
+            fontSize="12"
             fontWeight="600"
             fontFamily="var(--font-jetbrains-mono)"
           >
@@ -931,24 +980,24 @@ export function SwiftTrackSchematicSvg({
           </text>
         </g>
 
-        <g transform="translate(225, 136)">
+        <g transform="translate(223, 136)">
           <rect
-            width="172"
+            width="176"
             height="24"
             fill="var(--surface)"
             stroke="var(--accent)"
             strokeWidth="1.25"
           />
           <text
-            x="86"
-            y="16"
+            x="88"
+            y="16.5"
             textAnchor="middle"
             fill="var(--accent-text)"
-            fontSize="11"
+            fontSize="12"
             fontWeight="600"
             fontFamily="var(--font-jetbrains-mono)"
           >
-            1.93MS P99 LATENCY
+            1.93 ms P99 LATENCY
           </text>
         </g>
 
@@ -970,14 +1019,14 @@ export function SwiftTrackSchematicSvg({
           />
           <text
             x="78"
-            y="16"
+            y="16.5"
             textAnchor="middle"
             fill="var(--accent-text)"
-            fontSize="11"
+            fontSize="12"
             fontWeight="600"
             fontFamily="var(--font-jetbrains-mono)"
           >
-            6.61X SPATIALGRID
+            6.61x SPATIALGRID
           </text>
         </g>
       </svg>

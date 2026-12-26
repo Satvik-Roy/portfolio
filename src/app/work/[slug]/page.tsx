@@ -2,6 +2,8 @@ import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CaseStudyView } from "@/components/CaseStudyView";
+import { CrucibleSimLoader } from "@/components/CrucibleSimLoader";
+import { SpatialGridSimLoader } from "@/components/SpatialGridSimLoader";
 import { getCaseStudyBySlug } from "@/data/caseStudies";
 import { flagshipProjects, getFlagshipBySlug } from "@/data/projects";
 import { getProjectMediaMap } from "@/lib/projectMedia";
@@ -64,7 +66,14 @@ async function CaseStudyContent({
     <CaseStudyView
       project={project}
       caseStudy={caseStudy}
-      mediaSrc={mediaMap[project.slug]}
+      media={mediaMap[project.slug]}
+      simulator={
+        project.slug === "crucible" ? (
+          <CrucibleSimLoader />
+        ) : (
+          <SpatialGridSimLoader />
+        )
+      }
     />
   );
 }

@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { archiveProjects, flagshipProjects } from "@/data/projects";
-import type { ProjectMediaMap } from "@/lib/projectMedia";
+import { hasRuntimeMedia, type ProjectMediaMap } from "@/lib/projectMediaTypes";
 import { ProjectCardMedia } from "./ProjectCardMedia";
 import { SystemsHeaderStrip } from "./SystemsHeaderStrip";
 
@@ -23,7 +23,8 @@ export function SelectedProjects({ mediaMap }: SelectedProjectsProps) {
       {/* 2-Column Side-by-Side Flagship Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border">
         {flagshipProjects.map((project) => {
-          const mediaSrc = mediaMap?.[project.slug] ?? null;
+          const media = mediaMap?.[project.slug] ?? null;
+          const isRuntime = hasRuntimeMedia(media);
 
           return (
             <article
@@ -72,28 +73,29 @@ export function SelectedProjects({ mediaMap }: SelectedProjectsProps) {
                 {/* Clean Media / Blueprint Frame */}
                 <div
                   className={`mt-6 border border-border p-3.5 sm:p-4 space-y-3 ${
-                    mediaSrc ? "bg-surface" : "bg-blueprint-grid"
+                    isRuntime ? "bg-surface" : "bg-blueprint-grid"
                   }`}
                 >
                   <div
                     className={`flex items-center justify-between gap-2 pb-2 border-b border-border/50 ${
-                      mediaSrc ? "" : "bg-bg border border-border px-2.5 py-1.5"
+                      isRuntime ? "" : "bg-bg border border-border px-2.5 py-1.5"
                     }`}
                   >
                     <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
-                      {mediaSrc
+                      {isRuntime
                         ? `RUNTIME // ${project.slug.toUpperCase()}`
                         : `SCHEMATIC // ${project.slug.toUpperCase()}`}
                     </span>
                     <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent-text font-semibold">
-                      {mediaSrc ? "RUNTIME CAPTURE" : "BLUEPRINT SPEC"}
+                      {isRuntime ? "RUNTIME CAPTURE" : "BLUEPRINT SPEC"}
                     </span>
                   </div>
 
                   <ProjectCardMedia
                     slug={project.slug}
                     name={project.name}
-                    mediaSrc={mediaSrc}
+                    media={media}
+                    variant="card"
                   />
                 </div>
               </div>
@@ -139,7 +141,7 @@ export function SelectedProjects({ mediaMap }: SelectedProjectsProps) {
                     href={project.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
+                    className="min-h-[28px] inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors px-1"
                   >
                     <span>GITHUB</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -177,7 +179,7 @@ export function SelectedProjects({ mediaMap }: SelectedProjectsProps) {
               href={item.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 border border-border bg-bg hover:bg-surface px-3 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
+              className="min-h-[28px] inline-flex items-center gap-1 border border-border bg-bg hover:bg-surface px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
             >
               <span>GITHUB</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />

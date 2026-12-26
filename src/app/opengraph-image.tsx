@@ -135,7 +135,7 @@ export default function OpenGraphImage() {
             }}
           >
             <span style={{ fontWeight: 700, color: "#ECEAE4" }}>
-              847.6 TASKS/S · 39.2K OPS/S · 1.69S CHAOS RECOVERY
+              1,026.7 TASKS/S · 39.2K OPS/S · 1.69s CHAOS RECOVERY
             </span>
             <span style={{ fontWeight: 700, color: "#FF5A26" }}>
               satvik-roy.vercel.app

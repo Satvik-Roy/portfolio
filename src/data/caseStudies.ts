@@ -18,12 +18,20 @@ export interface BenchmarkBarItem {
   readonly highlight?: boolean;
 }
 
+export interface BenchmarkCompanionCallout {
+  readonly label: string;
+  readonly value: string;
+  readonly unit: string;
+  readonly note: string;
+}
+
 export interface BenchmarkGroup {
   readonly id: string;
   readonly title: string;
   readonly subtitle: string;
   readonly scaleNote: string;
   readonly items: readonly BenchmarkBarItem[];
+  readonly companionCallout?: BenchmarkCompanionCallout;
 }
 
 export interface TelemetrySpecItem {
@@ -77,11 +85,11 @@ export const caseStudies: Record<FlagshipSlug, CaseStudyData> = {
       },
       {
         label: "VERIFICATION",
-        value: "25 -race Integration + SIGKILL Chaos + E2E",
+        value: "48 -race Tests + SIGKILL Chaos + Playwright E2E",
       },
       {
         label: "DEPLOYMENT",
-        value: "4-Service Docker Compose",
+        value: "4-Service Docker Compose (19.1 MB API / 19.9 MB Worker)",
       },
     ],
     mediaCaption: "FIG. 01 // CRUCIBLE DAG & MVCC ENGINE SCHEMATIC",
@@ -105,109 +113,109 @@ export const caseStudies: Record<FlagshipSlug, CaseStudyData> = {
         mechanism:
           "Workers wake on PostgreSQL LISTEN/NOTIFY signals and claim ready DAG tasks using FOR UPDATE SKIP LOCKED scoped by a partial dispatch index, incrementing monotonic lease epochs.",
         invariant:
-          "Zero duplicate task claims or lock contention across concurrent workers—achieving 847.6 tasks/s at concurrency c=16 with 0 deadlocks.",
+          "Zero duplicate task claims or lock contention across concurrent workers—achieving 1,026.66 tasks/s at concurrency c=32 with 0 deadlocks.",
       },
       {
         step: "03",
         title: "Hardened OCI Sandbox",
         filePaths: ["internal/sandbox/docker.go"],
         mechanism:
-          "Each leased task launches inside an isolated OCI container via the Docker Engine SDK with MemorySwap=Memory, PidsLimit, NetworkMode: none, ReadonlyRootfs, and a 256KiB NUL-sanitized BoundedLogSink.",
+          "Each leased task launches inside an isolated OCI container via the Docker Engine SDK with MemorySwap=Memory, PidsLimit, NetworkMode: none, ReadonlyRootfs, and a 256 KiB NUL-sanitized BoundedLogSink.",
         invariant:
           "Untrusted eval payloads cannot fork-bomb, exfiltrate over host networking, mutate container root filesystems, or exhaust worker RAM via stdout floods.",
       },
       {
         step: "04",
-        title: "Epoch-Fenced Logs & 64KiB SHA-256 Artifacts",
+        title: "Epoch-Fenced Logs & 64 KiB SHA-256 Artifacts",
         filePaths: ["internal/store/logs.go", "internal/store/artifacts.go"],
         mechanism:
-          "Streaming log chunks validate active worker ownership via a FOR SHARE lease CTE while scanning stdout for __CRUCIBLE_ARTIFACT__= payloads capped at 64KiB with SHA-256 verification. Commits follow a strict top-down runs -> tasks -> task_artifacts lock hierarchy.",
+          "Streaming log chunks validate active worker ownership via a FOR SHARE lease CTE while scanning stdout for __CRUCIBLE_ARTIFACT__= payloads capped at 64 KiB with SHA-256 verification. Commits follow a strict top-down runs -> tasks -> task_artifacts lock hierarchy.",
         invariant:
           "Top-down lock ordering eliminates SQLSTATE 40P01 deadlocks and guarantees stale workers cannot mutate task logs or artifacts after lease expiry.",
       },
       {
         step: "05",
-        title: "SIGKILL Reaper & Surgical DLQ Replay",
-        filePaths: ["internal/store/reaper.go", "internal/store/replay.go"],
+        title: "SIGKILL Reaper, Cancel & DLQ Replay",
+        filePaths: ["internal/store/reaper.go", "internal/store/cancel.go", "internal/store/replay.go"],
         mechanism:
-          "The reaper sweeps expired leases using monotonic lease_epoch fencing, executes worker-scoped CleanupOrphans on stale containers, and drives downstream WITH RECURSIVE dependency cascades and surgical DLQ replay.",
+          "The reaper sweeps expired leases using monotonic lease_epoch fencing, executes worker-scoped CleanupOrphans on stale containers, propagates cross-worker cancellation via pg_notify('crucible_cancel') in 61.32 ms, and drives WITH RECURSIVE cascades and surgical DLQ replay.",
         invariant:
-          "Hard SIGKILL worker crashes are reaped in 1691.9 ms (12/12 tasks recovered, 0 orphan containers) without split-brain completions.",
+          "Hard SIGKILL worker crashes are reaped in 1,694.39 ms (12/12 tasks recovered, 0 orphan containers) without split-brain completions.",
       },
     ],
     benchmarkGroups: [
       {
         id: "crucible-scheduler-wait",
-        title: "Scheduler Queue Wait p50 Across Concurrency",
-        subtitle: "63x latency drop from serial dispatch to concurrent leasing",
-        scaleNote: "LOWER IS FASTER (MS) · PEAK 847.6 TASKS/S AT C=16 (0 DUPES / 0 DEADLOCKS)",
+        title: "Scheduler Dispatch Latency p50 Across Concurrency",
+        subtitle: "85.9x latency drop from serial dispatch to c=32 leasing",
+        scaleNote: "LOWER IS FASTER (MS) · PEAK 1,026.66 TASKS/S AT C=32 (0 DUPES / 0 DEADLOCKS)",
         items: [
           {
             id: "c1",
-            label: "c = 1 worker",
-            valueDisplay: "1556.6 ms",
-            numericValue: 1556.6,
+            label: "c = 1 worker (145.39 tasks/s)",
+            valueDisplay: "2,279.85 ms",
+            numericValue: 2279.85,
             ratioPercent: 100,
-            note: "Baseline sequential queue wait p50",
+            note: "Baseline sequential dispatch p50 · 36.35 DAGs/s",
           },
           {
             id: "c4",
-            label: "c = 4 workers",
-            valueDisplay: "426.5 ms",
-            numericValue: 426.5,
-            ratioPercent: 27.4,
-            note: "3.65x faster dispatch drain",
+            label: "c = 4 workers (556.92 tasks/s)",
+            valueDisplay: "550.87 ms",
+            numericValue: 550.87,
+            ratioPercent: 24.16,
+            note: "4.14x lower dispatch p50 · 139.23 DAGs/s",
           },
           {
             id: "c16",
-            label: "c = 16 workers (peak 847.6/s)",
-            valueDisplay: "229.8 ms",
-            numericValue: 229.8,
-            ratioPercent: 14.8,
-            note: "Peak 847.6 tasks/s sustained · 0 dupes/deadlocks",
+            label: "c = 16 workers (1,000.39 tasks/s)",
+            valueDisplay: "190.51 ms",
+            numericValue: 190.51,
+            ratioPercent: 8.36,
+            note: "250.10 DAGs/s · 0 dupes / 0 deadlocks",
             highlight: true,
           },
           {
             id: "c32",
-            label: "c = 32 workers",
-            valueDisplay: "24.7 ms",
-            numericValue: 24.7,
-            ratioPercent: 4,
-            note: "63x queue wait drop vs c=1",
+            label: "c = 32 workers (peak 1,026.66/s)",
+            valueDisplay: "26.55 ms",
+            numericValue: 26.55,
+            ratioPercent: 1.16,
+            note: "85.9x dispatch p50 drop vs c=1 · 256.66 DAGs/s",
             highlight: true,
           },
         ],
       },
       {
         id: "crucible-cold-start",
-        title: "OCI Cold-Start p50 vs Scheduler Wait",
+        title: "Docker Sandbox Lifecycle p50 vs Scheduler Wait",
         subtitle: "Container creation dominates execution time compared to MVCC dispatch",
-        scaleNote: "LATENCY COMPARISON (MS) · C=1 COLD-START P50 VS C=8 PEAK THROUGHPUT",
+        scaleNote: "LATENCY COMPARISON (MS) · C=1 LIFECYCLE P50 VS C=8 PEAK THROUGHPUT",
         items: [
           {
             id: "sched-wait",
             label: "Scheduler Dispatch Wait (c=32)",
-            valueDisplay: "24.7 ms",
-            numericValue: 24.7,
-            ratioPercent: 9,
+            valueDisplay: "26.55 ms",
+            numericValue: 26.55,
+            ratioPercent: 15.06,
             note: "PostgreSQL 16 MVCC lease overhead",
             highlight: true,
           },
           {
             id: "alpine-cold",
-            label: "alpine:3.20 Cold-Start (c=1 p50)",
-            valueDisplay: "194.8 ms",
-            numericValue: 194.8,
-            ratioPercent: 71,
-            note: "Peak 17.6 containers/s at c=8 (0 leftovers)",
+            label: "alpine:3.20 Lifecycle (c=1 p50)",
+            valueDisplay: "112.83 ms",
+            numericValue: 112.83,
+            ratioPercent: 64.01,
+            note: "Peak 41.06 sandboxes/s at c=8 (0 leftovers)",
           },
           {
             id: "python-cold",
-            label: "python:3.12-alpine Cold-Start (c=1 p50)",
-            valueDisplay: "274.3 ms",
-            numericValue: 274.3,
+            label: "python:3.12-alpine Lifecycle (c=1 p50)",
+            valueDisplay: "176.28 ms",
+            numericValue: 176.28,
             ratioPercent: 100,
-            note: "Peak 13.5 containers/s at c=8 (0 leftovers)",
+            note: "Peak 25.56 sandboxes/s at c=8 (0 leftovers)",
           },
         ],
       },
@@ -215,22 +223,22 @@ export const caseStudies: Record<FlagshipSlug, CaseStudyData> = {
     supplementaryTelemetry: [
       {
         label: "CHAOS SIGKILL REAP TIME",
-        value: "1691.9 ms",
-        detail: "Measured vs 1500ms lease + 250ms reaper interval",
+        value: "1,694.39 ms",
+        detail: "1,500 ms lease + 250 ms reaper · 12/12 tasks recovered, epoch=3",
       },
       {
-        label: "EPOCH & TASK RECOVERY",
-        value: "12/12 RECOVERED",
-        detail: "max_observed_epoch=3 · 0 orphan containers",
+        label: "CROSS-WORKER CANCEL",
+        value: "61.32 ms",
+        detail: "POST /v1/runs/{id}/cancel via pg_notify('crucible_cancel')",
       },
       {
         label: "CRUCIBLE-API IMAGE",
-        value: "19 MB",
-        detail: "Minimal non-root multi-stage binary container",
+        value: "19.1 MB",
+        detail: "Minimal non-root multi-stage binary (crucible)",
       },
       {
         label: "CRUCIBLE-WORKER IMAGE",
-        value: "19.8 MB",
+        value: "19.9 MB",
         detail: "Isolated worker binary with Docker Engine SDK",
       },
     ],
@@ -241,7 +249,7 @@ export const caseStudies: Record<FlagshipSlug, CaseStudyData> = {
         category: "EXECUTION SEMANTICS",
         title: "At-Least-Once Execution vs Epoch-Fenced Commits",
         detail:
-          "PostgreSQL task state transitions, log appends, and 64KiB SHA-256 artifact writes are strictly epoch-fenced (exactly-once commit visibility). Container execution itself remains at-least-once across SIGKILL crashes, so external API side effects inside eval payloads require idempotency keys.",
+          "PostgreSQL task state transitions, log appends, and 64 KiB SHA-256 artifact writes are strictly epoch-fenced (exactly-once commit visibility). Container execution itself remains at-least-once across SIGKILL crashes, so external API side effects inside eval payloads require idempotency keys.",
       },
       {
         id: "crucible-durability",
@@ -260,9 +268,9 @@ export const caseStudies: Record<FlagshipSlug, CaseStudyData> = {
       {
         id: "crucible-100x",
         category: "100X SCALING PATH",
-        title: "Scaling Past 847.6 Tasks/s & OCI Cold-Start Floor",
+        title: "Scaling Past 1,026.7 Tasks/s & OCI Cold-Start Floor",
         detail:
-          "Pushing beyond 847.6 tasks/s shifts single-row SKIP LOCKED leasing to batch task claiming or NATS/Kafka partition queues, while beating the 194.8–274.3 ms OCI cold-start wall requires pre-warmed Firecracker memory snapshots.",
+          "Pushing beyond 1,026.66 tasks/s shifts single-row SKIP LOCKED leasing to batch task claiming or NATS/Kafka partition queues, while beating the 112.83–176.28 ms OCI lifecycle floor requires pre-warmed Firecracker memory snapshots.",
       },
     ],
   },
@@ -384,16 +392,16 @@ export const caseStudies: Record<FlagshipSlug, CaseStudyData> = {
       },
       {
         id: "swifttrack-broker-throughput",
-        title: "C++17 Broker & Edge Gateway Throughput",
-        subtitle: "Measured poll()/WAL broker scaling and WebSocket delivery",
-        scaleNote: "OPERATIONS / FRAMES PER SECOND · 100% PUB/SUB DELIVERY",
+        title: "C++17 TCP Broker Throughput (ops/s)",
+        subtitle: "poll()/WAL publisher scaling on a unified ops/s axis",
+        scaleNote: "TCP BROKER OPERATIONS / SECOND · 100% PUB/SUB DELIVERY (39,229 OPS/S = 100%)",
         items: [
           {
             id: "pub-1",
             label: "C++ Broker (1 publisher)",
             valueDisplay: "13,497 ops/s",
             numericValue: 13497,
-            ratioPercent: 5.9,
+            ratioPercent: 34.41,
             note: "0.259 ms p99 broker latency",
           },
           {
@@ -401,20 +409,17 @@ export const caseStudies: Record<FlagshipSlug, CaseStudyData> = {
             label: "C++ Broker (20 publishers)",
             valueDisplay: "39,229 ops/s",
             numericValue: 39229,
-            ratioPercent: 17.1,
+            ratioPercent: 100,
             note: "1.926 ms p99 · 8.96 MB peak RSS (~200 WAL compactions)",
             highlight: true,
           },
-          {
-            id: "ws-fanout",
-            label: "Node.js WS Fan-Out (25 clients)",
-            valueDisplay: "229,256 frames/s",
-            numericValue: 229256,
-            ratioPercent: 100,
-            note: "109 ms total for 25,000 live frame deliveries",
-            highlight: true,
-          },
         ],
+        companionCallout: {
+          label: "NODE.JS WEBSOCKET FAN-OUT (25 CLIENTS · SEPARATE UNIT)",
+          value: "229,256",
+          unit: "frames/s",
+          note: "109 ms total for 25,000 live WebSocket frame deliveries",
+        },
       },
     ],
     supplementaryTelemetry: [

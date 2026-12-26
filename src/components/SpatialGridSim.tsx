@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 
 type DensityOption = 50 | 500 | 2500;
@@ -135,10 +135,13 @@ export function SpatialGridSim() {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [density, setDensity] = useState<DensityOption>(500);
   const [userInteracted, setUserInteracted] = useState<boolean>(false);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
   const [sweepIndex, setSweepIndex] = useState<number>(0);
   const [manualCell, setManualCell] = useState<GridCoord>({ col: 4, row: 4 });
+  const [focusedKey, setFocusedKey] = useState<string | null>(null);
+  const cellRefs = useRef<Map<string, SVGRectElement>>(new Map());
 
-  const isAutoSweeping = !userInteracted && !prefersReducedMotion;
+  const isAutoSweeping = !userInteracted && !isPaused && !prefersReducedMotion;
   const activeCell = isAutoSweeping ? SWEEP_PATH[sweepIndex] : manualCell;
 
   useEffect(() => {
@@ -157,7 +160,63 @@ export function SpatialGridSim() {
 
   const handleUserProbe = (coord: GridCoord) => {
     setUserInteracted(true);
+    setIsPaused(true);
     setManualCell(coord);
+  };
+
+  const handleToggleSweep = () => {
+    if (prefersReducedMotion) {
+      return;
+    }
+    if (isAutoSweeping) {
+      setManualCell(activeCell);
+      setIsPaused(true);
+    } else {
+      setUserInteracted(false);
+      setIsPaused(false);
+    }
+  };
+
+  const handleCellKeyDown = (
+    event: React.KeyboardEvent<SVGRectElement>,
+    col: number,
+    row: number
+  ) => {
+    let nextCol = col;
+    let nextRow = row;
+
+    switch (event.key) {
+      case "ArrowRight":
+        nextCol = Math.min(GRID_DIM - 1, col + 1);
+        break;
+      case "ArrowLeft":
+        nextCol = Math.max(0, col - 1);
+        break;
+      case "ArrowDown":
+        nextRow = Math.min(GRID_DIM - 1, row + 1);
+        break;
+      case "ArrowUp":
+        nextRow = Math.max(0, row - 1);
+        break;
+      case "Home":
+        nextCol = 0;
+        break;
+      case "End":
+        nextCol = GRID_DIM - 1;
+        break;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        handleUserProbe({ col, row });
+        return;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    handleUserProbe({ col: nextCol, row: nextRow });
+    const nextEl = cellRefs.current.get(`${nextCol}-${nextRow}`);
+    nextEl?.focus();
   };
 
   const dataset = useMemo(() => buildDataset(density), [density]);
@@ -228,12 +287,18 @@ export function SpatialGridSim() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <span
-            data-testid="spatial-probe-mode"
-            className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] ${
-              isAutoSweeping
-                ? "border-accent text-accent-text bg-bg"
-                : "border-border text-muted bg-surface/60"
+          <button
+            type="button"
+            data-testid="spatial-sweep-toggle"
+            aria-pressed={!isAutoSweeping}
+            disabled={prefersReducedMotion}
+            onClick={handleToggleSweep}
+            className={`min-h-[28px] inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors ${
+              prefersReducedMotion
+                ? "border-border text-muted bg-surface/60 opacity-60 cursor-not-allowed"
+                : isAutoSweeping
+                  ? "border-accent text-accent-text bg-bg hover:bg-surface cursor-pointer"
+                  : "border-border text-ink bg-surface hover:border-accent cursor-pointer"
             }`}
           >
             <span
@@ -242,10 +307,13 @@ export function SpatialGridSim() {
               }`}
               aria-hidden="true"
             />
-            <span>{isAutoSweeping ? "AUTO-PROBE" : "MANUAL"}</span>
-          </span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
-            HOVER OR TAP ANY CELL TO PROBE 3×3 NEIGHBORHOOD
+            <span>{isAutoSweeping ? "PAUSE SWEEP" : "AUTO-PROBE"}</span>
+          </button>
+          <span
+            data-testid="spatial-probe-mode"
+            className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted"
+          >
+            {isAutoSweeping ? "AUTO-PROBE" : "MANUAL"} · ARROWS / HOME / END TO PROBE
           </span>
         </div>
       </div>
@@ -260,35 +328,47 @@ export function SpatialGridSim() {
               role="img"
               aria-label="Interactive 9 by 9 SpatialGrid urban bounding box with 3 by 3 neighborhood probe"
             >
-              {/* 81 Grid Cells */}
+              {/* 81 Grid Cells (roving tabIndex: only active cell is tabbable) */}
               {Array.from({ length: GRID_DIM }, (_, row) =>
                 Array.from({ length: GRID_DIM }, (__, col) => {
+                  const key = `${col}-${row}`;
                   const isCenter = activeCell.col === col && activeCell.row === row;
+                  const isFocusVisible = focusedKey === key;
                   const inWin = isInWindow(col, row);
                   return (
                     <rect
-                      key={`${col}-${row}`}
+                      key={key}
+                      ref={(node) => {
+                        if (node) {
+                          cellRefs.current.set(key, node);
+                        } else {
+                          cellRefs.current.delete(key);
+                        }
+                      }}
                       x={col * CELL_PX}
                       y={row * CELL_PX}
                       width={CELL_PX}
                       height={CELL_PX}
-                      tabIndex={0}
+                      tabIndex={isCenter ? 0 : -1}
                       role="button"
                       aria-label={`Grid cell (${col}, ${row}) with ${dataset.cellCounts[row][col]} orders`}
                       data-testid={`spatial-cell-${col}-${row}`}
                       onMouseEnter={() => handleUserProbe({ col, row })}
-                      onFocus={() => handleUserProbe({ col, row })}
-                      onClick={() => handleUserProbe({ col, row })}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          handleUserProbe({ col, row });
+                      onFocus={(event) => {
+                        handleUserProbe({ col, row });
+                        if (event.currentTarget.matches(":focus-visible")) {
+                          setFocusedKey(key);
                         }
                       }}
+                      onBlur={() => {
+                        setFocusedKey((prev) => (prev === key ? null : prev));
+                      }}
+                      onClick={() => handleUserProbe({ col, row })}
+                      onKeyDown={(event) => handleCellKeyDown(event, col, row)}
                       fill={inWin ? "var(--accent-wash)" : "transparent"}
-                      stroke={isCenter ? "var(--accent)" : "var(--border)"}
-                      strokeOpacity={isCenter ? 1 : inWin ? 0.65 : 0.35}
-                      strokeWidth={isCenter ? 2 : 1}
+                      stroke={isFocusVisible ? "var(--ink)" : isCenter ? "var(--accent)" : "var(--border)"}
+                      strokeOpacity={isFocusVisible ? 1 : isCenter ? 1 : inWin ? 0.65 : 0.35}
+                      strokeWidth={isFocusVisible ? 2.5 : isCenter ? 2 : 1}
                       className="cursor-pointer focus:outline-none"
                     />
                   );
@@ -322,6 +402,21 @@ export function SpatialGridSim() {
                 strokeWidth="2"
                 className="pointer-events-none"
               />
+
+              {/* High-contrast Focus-Visible Ring for keyboard navigation */}
+              {focusedKey === `${activeCell.col}-${activeCell.row}` && (
+                <rect
+                  x={activeCell.col * CELL_PX + 3}
+                  y={activeCell.row * CELL_PX + 3}
+                  width={CELL_PX - 6}
+                  height={CELL_PX - 6}
+                  fill="none"
+                  stroke="var(--ink)"
+                  strokeWidth="2"
+                  strokeDasharray="4 2"
+                  className="pointer-events-none"
+                />
+              )}
             </svg>
           </div>
 
@@ -416,7 +511,7 @@ export function SpatialGridSim() {
       </div>
 
       {/* 1-Line Theoretical Ceiling Note */}
-      <div className="border-t border-border bg-surface/40 px-6 sm:px-8 py-3 font-mono text-[11px] text-muted">
+      <div className="border-t border-border bg-surface/40 px-6 sm:px-8 py-3 font-mono text-xs text-muted">
         THEORETICAL CEILING // Uniform 9×9 partitioning probes 9/81 cells (11.1% area), capping ideal speedup near ~9× (measured 6.61× peak at N=2,500 due to Python tuple/dict lookup overhead).
       </div>
     </section>

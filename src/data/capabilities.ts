@@ -26,7 +26,7 @@ export const capabilities: readonly CapabilityRow[] = [
       projectSlug: "swifttrack",
       projectName: "SwiftTrack",
       evidence: "Custom C++17 poll()/WAL telemetry broker",
-      metricBadge: "39.2k ops/s · 1.93ms p99 · 8.96MB RSS",
+      metricBadge: "39.2k ops/s · 1.93 ms p99 · 8.96 MB RSS",
     },
   },
   {
@@ -39,7 +39,7 @@ export const capabilities: readonly CapabilityRow[] = [
       projectSlug: "crucible",
       projectName: "Crucible",
       evidence: "Go DAG orchestrator surviving SIGKILL injection",
-      metricBadge: "847.6 tasks/s · 1.69s recovery",
+      metricBadge: "1,026.7 tasks/s · 1.69s recovery",
     },
   },
   {
@@ -51,8 +51,8 @@ export const capabilities: readonly CapabilityRow[] = [
     proof: {
       projectSlug: "crucible",
       projectName: "Crucible",
-      evidence: "Epoch-fenced DAG queue & SHA-256 64KiB artifact handoff",
-      metricBadge: "PG16 MVCC · SHA-256 64KiB",
+      evidence: "Epoch-fenced DAG queue & SHA-256 64 KiB artifact handoff",
+      metricBadge: "PG16 MVCC · SHA-256 64 KiB",
     },
   },
   {
@@ -64,8 +64,8 @@ export const capabilities: readonly CapabilityRow[] = [
     proof: {
       projectSlug: "crucible",
       projectName: "Crucible",
-      evidence: "Isolated eval sandboxes managed directly via Docker SDK",
-      metricBadge: "19MB minimal runtime image",
+      evidence: "Isolated eval sandboxes orchestrated by the 19.9 MB worker binary",
+      metricBadge: "19.1 MB API / 19.9 MB Worker",
     },
   },
   {

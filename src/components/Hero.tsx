@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { personal } from "@/data/personal";
 import { flagshipProjects, type FlagshipSlug } from "@/data/projects";
@@ -26,6 +26,22 @@ export function Hero() {
     flagshipProjects[0];
 
   const displayedNode = hoveredNode ?? pinnedNode;
+
+  useEffect(() => {
+    if (!pinnedNode && !hoveredNode) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPinnedNode(null);
+        setHoveredNode(null);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [pinnedNode, hoveredNode]);
 
   const handleProjectSwitch = (slug: FlagshipSlug) => {
     setActiveSlug(slug);
@@ -114,7 +130,7 @@ export function Hero() {
 
             <div className="border-r border-border p-4 sm:p-5 min-w-0">
               <div className="font-mono text-xl sm:text-2xl font-semibold tabular-nums tracking-tight text-ink">
-                847/s
+                1,026.7/s
               </div>
               <div className="font-mono text-[11px] uppercase tracking-[0.05em] text-muted mt-1 leading-[1.35]">
                 Postgres DAG Dispatch
@@ -161,7 +177,7 @@ export function Hero() {
 
             <div className="w-full pt-1">
               <AnimatePresence mode="wait">
-                <motion.div
+                <m.div
                   key={activeProject.slug}
                   initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -187,7 +203,7 @@ export function Hero() {
                       }
                     />
                   )}
-                </motion.div>
+                </m.div>
               </AnimatePresence>
             </div>
 
@@ -209,7 +225,7 @@ export function Hero() {
                   <button
                     type="button"
                     onClick={() => setPinnedNode(null)}
-                    className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted hover:text-accent-text cursor-pointer shrink-0"
+                    className="min-h-[28px] inline-flex items-center px-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-muted hover:text-accent-text cursor-pointer shrink-0"
                   >
                     RESET
                   </button>
@@ -235,7 +251,7 @@ export function Hero() {
                 </span>
                 <Link
                   href={`/work/${activeProject.slug}`}
-                  className="font-mono text-[11px] uppercase tracking-[0.08em] font-semibold text-ink hover:text-accent-text transition-colors whitespace-nowrap"
+                  className="min-h-[28px] inline-flex items-center font-mono text-[11px] uppercase tracking-[0.08em] font-semibold text-ink hover:text-accent-text transition-colors whitespace-nowrap"
                 >
                   OPEN SPEC →
                 </Link>
@@ -266,7 +282,7 @@ export function Hero() {
                   }`}
                 >
                   {isSelected && (
-                    <motion.span
+                    <m.span
                       layoutId="hero-blueprint-indicator"
                       className="absolute top-0 left-0 right-0 h-[2px] bg-accent"
                       transition={{ duration: 0.2 }}

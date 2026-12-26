@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { capabilities } from "@/data/capabilities";
 import { personal } from "@/data/personal";
@@ -98,7 +98,7 @@ export function EngineeringWorkbench() {
               }`}
             >
               {isSelected && (
-                <motion.span
+                <m.span
                   layoutId="workbench-tab-indicator"
                   className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent"
                   transition={{ duration: 0.2 }}
@@ -114,7 +114,7 @@ export function EngineeringWorkbench() {
       {/* Active Tab Panel */}
       <div className="min-h-[300px]">
         <AnimatePresence mode="wait">
-          <motion.div
+          <m.div
             key={activeTab}
             id={`workbench-panel-${activeTab}`}
             role="tabpanel"
@@ -155,7 +155,7 @@ export function EngineeringWorkbench() {
                       </span>
                       <Link
                         href={`/work/${cap.proof.projectSlug}`}
-                        className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.08em] font-semibold text-ink hover:text-accent-text transition-colors shrink-0"
+                        className="min-h-[28px] inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.08em] font-semibold text-ink hover:text-accent-text transition-colors shrink-0"
                       >
                         <span>{cap.proof.projectName}</span>
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -181,7 +181,7 @@ export function EngineeringWorkbench() {
                       </div>
                       <Link
                         href={`/work/${project.slug}`}
-                        className="font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
+                        className="min-h-[28px] inline-flex items-center font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
                       >
                         CASE STUDY →
                       </Link>
@@ -369,7 +369,7 @@ export function EngineeringWorkbench() {
                             target="_blank"
                             rel="noopener noreferrer"
                             data-testid={`profile-open-${profile.id}`}
-                            className="inline-flex items-center gap-1 border border-border bg-surface/60 hover:bg-accent hover:text-accent-ink px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink transition-colors shrink-0 whitespace-nowrap"
+                            className="min-h-[28px] inline-flex items-center gap-1 border border-border bg-surface/60 hover:bg-accent hover:text-accent-ink px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink transition-colors shrink-0 whitespace-nowrap"
                           >
                             <span>OPEN</span>
                             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -476,7 +476,7 @@ export function EngineeringWorkbench() {
                 </div>
               </div>
             )}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
     </section>

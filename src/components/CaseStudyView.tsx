@@ -1,29 +1,30 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, FileCode2, ShieldCheck } from "lucide-react";
 import type { CaseStudyData } from "@/data/caseStudies";
 import { getFlagshipBySlug, type FlagshipProject } from "@/data/projects";
-import { CrucibleSchematicSvg, SwiftTrackSchematicSvg } from "./ProjectSchematics";
-import { CrucibleChaosSim } from "./CrucibleChaosSim";
-import { SpatialGridSim } from "./SpatialGridSim";
+import { hasRuntimeMedia, type ProjectMedia } from "@/lib/projectMediaTypes";
+import { ProjectCardMedia } from "./ProjectCardMedia";
 
 interface CaseStudyViewProps {
   readonly project: FlagshipProject;
   readonly caseStudy: CaseStudyData;
-  readonly mediaSrc: string | null;
+  readonly media: ProjectMedia | null;
+  readonly simulator: React.ReactNode;
 }
 
 export function CaseStudyView({
   project,
   caseStudy,
-  mediaSrc,
+  media,
+  simulator,
 }: CaseStudyViewProps) {
   const [activeStep, setActiveStep] = useState<string>(caseStudy.stages[0].step);
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const isRuntime = hasRuntimeMedia(media);
 
   const currentStage =
     caseStudy.stages.find((stage) => stage.step === activeStep) ??
@@ -37,7 +38,7 @@ export function CaseStudyView({
       <div className="border-b border-border bg-surface/60 px-6 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
+          className="min-h-[28px] inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           <span>BACK TO INDEX</span>
@@ -51,7 +52,7 @@ export function CaseStudyView({
             href={project.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 bg-accent text-accent-ink border border-border px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] hover:brightness-95 transition-[filter]"
+            className="min-h-[28px] inline-flex items-center gap-1.5 bg-accent text-accent-ink border border-border px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] hover:brightness-95 transition-[filter]"
           >
             <span>VIEW GITHUB REPO</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -138,7 +139,7 @@ export function CaseStudyView({
           <div className="mt-8 pt-4 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
             <Link
               href="/#dossier"
-              className="font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
+              className="min-h-[28px] inline-flex items-center font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
             >
               OPEN WORKBENCH LEDGER →
             </Link>
@@ -146,7 +147,7 @@ export function CaseStudyView({
               href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
+              className="min-h-[28px] inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.08em] text-ink hover:text-accent-text transition-colors"
             >
               <span>SOURCE REPOSITORY</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -185,37 +186,26 @@ export function CaseStudyView({
             })}
           </div>
 
-          {/* Media Frame (Live Image/GIF if present, Blueprint SVG fallback otherwise) */}
+          {/* Media Frame (Runtime video/poster if present, Blueprint SVG fallback otherwise) */}
           <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between gap-2 bg-bg px-3.5 py-2.5 border border-border">
               <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink font-semibold">
-                {caseStudy.mediaCaption}
+                {isRuntime
+                  ? `RUNTIME // ${project.name.toUpperCase()}`
+                  : caseStudy.mediaCaption}
               </span>
               <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent-text font-semibold">
-                {mediaSrc ? "LIVE MEDIA" : "BLUEPRINT SVG"}
+                {isRuntime ? "RUNTIME CAPTURE" : "BLUEPRINT SVG"}
               </span>
             </div>
 
-            {mediaSrc ? (
-              <div className="border border-border bg-bg p-2">
-                <Image
-                  src={mediaSrc}
-                  alt={caseStudy.mediaAlt}
-                  width={1200}
-                  height={675}
-                  unoptimized
-                  className="w-full h-auto block border border-border/50"
-                />
-              </div>
-            ) : (
-              <div className="border border-border bg-bg p-4">
-                {project.slug === "crucible" ? (
-                  <CrucibleSchematicSvg reducedMotion={prefersReducedMotion} />
-                ) : (
-                  <SwiftTrackSchematicSvg reducedMotion={prefersReducedMotion} />
-                )}
-              </div>
-            )}
+            <ProjectCardMedia
+              slug={project.slug}
+              name={project.name}
+              media={media}
+              variant="caseStudy"
+              alt={caseStudy.mediaAlt}
+            />
 
             <div className="border border-border bg-bg px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
@@ -229,8 +219,8 @@ export function CaseStudyView({
         </div>
       </div>
 
-      {/* Interactive Architecture Simulator */}
-      {project.slug === "crucible" ? <CrucibleChaosSim /> : <SpatialGridSim />}
+      {/* Interactive Architecture Simulator (dynamically split by route) */}
+      {simulator}
 
       {/* Interactive 5-Stage Pipeline Stepper */}
       <section
@@ -274,7 +264,7 @@ export function CaseStudyView({
                 }`}
               >
                 {isSelected && (
-                  <motion.span
+                  <m.span
                     layoutId={`pipeline-indicator-${project.slug}`}
                     className="absolute top-0 left-0 right-0 h-[2px] bg-accent"
                     transition={{ duration: 0.2 }}
@@ -294,7 +284,7 @@ export function CaseStudyView({
         {/* Active Stage Detail Panel */}
         <div className="p-7 sm:p-9 bg-bg">
           <AnimatePresence mode="wait">
-            <motion.div
+            <m.div
               key={currentStage.step}
               id={`pipeline-panel-${currentStage.step}`}
               role="tabpanel"
@@ -341,7 +331,7 @@ export function CaseStudyView({
                   {currentStage.invariant}
                 </p>
               </div>
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
       </section>
@@ -395,7 +385,7 @@ export function CaseStudyView({
                     </div>
 
                     <div className="w-full h-3 border border-border bg-surface/50 overflow-hidden">
-                      <motion.div
+                      <m.div
                         initial={{
                           scaleX: prefersReducedMotion ? 1 : 0,
                         }}
@@ -409,18 +399,37 @@ export function CaseStudyView({
                         style={{
                           width: `${item.ratioPercent}%`,
                         }}
-                        className={`h-full origin-left ${
+                        className={`h-full min-w-[3px] origin-left ${
                           item.highlight ? "bg-accent" : "bg-ink"
                         }`}
                       />
                     </div>
 
-                    <div className="font-sans text-xs text-muted">
+                    <div className="font-sans text-xs text-muted text-pretty">
                       {item.note}
                     </div>
                   </div>
                 ))}
               </div>
+
+              {group.companionCallout ? (
+                <div className="mt-5 border border-border bg-surface/50 p-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                      {group.companionCallout.label}
+                    </div>
+                    <div className="font-sans text-xs text-muted mt-1 text-pretty">
+                      {group.companionCallout.note}
+                    </div>
+                  </div>
+                  <div className="font-mono text-lg font-semibold tabular-nums text-accent-text shrink-0 whitespace-nowrap">
+                    {group.companionCallout.value}{" "}
+                    <span className="text-xs font-normal text-muted">
+                      {group.companionCallout.unit}
+                    </span>
+                  </div>
+                </div>
+              ) : null}
             </div>
           ))}
         </div>
